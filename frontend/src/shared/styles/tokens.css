@@ -10,7 +10,7 @@
   --km-neutral-5:#e6e8eb; --km-neutral-6:#dfe3e6; --km-neutral-7:#d7dbdf; --km-neutral-8:#c1c8cd;
   --km-neutral-9:#889096; --km-neutral-10:#7e868c; --km-neutral-11:#687076; --km-neutral-12:#11181c;
   /* brand ramp — REPLACE --km-brand-9 with your brand hue; other steps are tints/shades of it */
-  --km-brand-1:#f5f8ff; --km-brand-2:#ebf1ff; --km-brand-6:#8fb0ff; --km-brand-9:#2558d6;
+  --km-brand-1:#f5f8ff; --km-brand-2:#ebf1ff; --km-brand-6:#8fb0ff; --km-brand-9:#1d4ed8;
   --km-brand-10:#1b47b8; --km-brand-11:#1a3f9e; --km-brand-12:#0a1f52;
   /* status hues (Radix step 9 solids) */
   --km-green-9:#2e7d52; --km-amber-9:#b45309; --km-red-9:#d32f2f; --km-blue-9:#2558d6;
@@ -36,7 +36,7 @@
   --km-radius-sm:6px; --km-radius-md:12px; --km-radius-pill:999px;
 
   /* type families — REPLACE with a distinctive display face + a refined body face */
-  --km-font-display: Georgia, 'Times New Roman', serif;
+  --km-font-display: system-ui, -apple-system, 'Segoe UI', sans-serif;
   --km-font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* line-height ramp */
   --km-lh-tight:1.1; --km-lh-snug:1.25; --km-lh-base:1.5; --km-lh-loose:1.7;
@@ -50,7 +50,7 @@
   --km-dur-fast:120ms; --km-dur-base:200ms; --km-dur-slow:360ms;
   --km-ease-out:cubic-bezier(.2,.7,.2,1); --km-ease-in-out:cubic-bezier(.65,0,.35,1);
   /* focus-ring hue — REPLACE alongside --km-brand-9 */
-  --km-focus:#2558d6;
+  --km-focus:#1d4ed8;
 
   /* z-index ladder — named by intent; each scrim sits one rung BELOW its panel so a
      backdrop can never cover what it dims. Never write a raw z-index in component CSS. */
@@ -62,6 +62,13 @@
   --prim-radius-md: 12px;
   --prim-radius-lg: 20px;
   --prim-radius-pill: 999px;
+  /* brand for dark surfaces (lighter step so links/buttons pass contrast on --km-dark-1) */
+  --km-brand-dark-9:#60a5fa; --km-brand-dark-10:#93c5fd;
+  /* risk ramp (Spotter): low → no-travel, each darker/more saturated so order reads without hue alone */
+  --km-risk-low:#2e7d52; --km-risk-moderate:#a16207; --km-risk-high:#c2410c;
+  --km-risk-severe:#b91c1c; --km-risk-notravel:#581c87;
+  --km-risk-low-d:#4ade80; --km-risk-moderate-d:#facc15; --km-risk-high-d:#fb923c;
+  --km-risk-severe-d:#f87171; --km-risk-notravel-d:#c084fc;
 }
 
 /* ── TIER 2 — SEMANTIC (intent aliases → primitives only; ~95% of CSS consumes THIS tier) ── */
@@ -100,6 +107,19 @@
   --radius-md: var(--prim-radius-md);
   --radius-lg: var(--prim-radius-lg);
   --radius-pill: var(--prim-radius-pill);
+  /* risk roles — always shown with the level's word, never colour alone */
+  --risk-low:var(--km-risk-low);           --risk-moderate:var(--km-risk-moderate);
+  --risk-high:var(--km-risk-high);         --risk-severe:var(--km-risk-severe);
+  --risk-notravel:var(--km-risk-notravel);
+  --space-inset-xs:var(--km-space-2xs);    --space-gap-sm:var(--km-space-xs);
+  --text-small:var(--km-size-100);
+  --tap-min:2.75rem;                       /* 44 px taps (Parking App rule) */
+  --layout-panel:25rem;                    /* desktop side panel (400 px) */
+  --layout-frame-phone:24.375rem;          /* drawn phone width (390 px) */
+  --layout-frame-desktop:80rem;            /* drawn desktop width (1280 px) */
+  --line-thin:0.0625rem;                   /* hairline border */
+  --map-water:var(--km-neutral-4);         --map-land:var(--km-neutral-2);
+  --map-road:var(--km-neutral-8);
 }
 
 /* Dark theme — override SEMANTIC roles only (never primitives, never components);
@@ -115,6 +135,13 @@
   --radius-md: var(--prim-radius-md);
   --radius-lg: var(--prim-radius-lg);
   --radius-pill: var(--prim-radius-pill);
+  --color-brand:var(--km-brand-dark-9);    --color-brand-hover:var(--km-brand-dark-10);
+  --color-focus:var(--km-brand-dark-9);
+  --risk-low:var(--km-risk-low-d);         --risk-moderate:var(--km-risk-moderate-d);
+  --risk-high:var(--km-risk-high-d);       --risk-severe:var(--km-risk-severe-d);
+  --risk-notravel:var(--km-risk-notravel-d);
+  --map-water:var(--km-dark-1);            --map-land:var(--km-dark-2);
+  --map-road:var(--km-neutral-11);
 }
 
 /* ── TIER 3 — COMPONENT (deviations only → semantic, never a primitive) ── */

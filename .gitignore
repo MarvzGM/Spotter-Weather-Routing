@@ -16,3 +16,5 @@ node_modules/
 dist/
 # private notes (recruiter email details) — not for the public repo
 docs/assessment-brief.md
+test-results/
+playwright-report/

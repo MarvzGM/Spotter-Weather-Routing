@@ -1,0 +1,8 @@
+{
+  "name": "spotter-weather-routing-tooling",
+  "private": true,
+  "description": "Repo-level tooling only (design checks, e2e runner). The app lives in frontend/ and backend/.",
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}
