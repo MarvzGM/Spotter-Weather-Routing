@@ -7,3 +7,4 @@ Git commit times back each row.
 |---|---|---|---|---|---|
 | 2026-12-11 | 03:55 | 04:30 | 0.6 | Read the brief and job post; set up project tooling; researched routing APIs (picked TomTom: OpenRouteService caps alternatives at 100 km); planned database, security layer and extras | 0.6 |
 | 2026-12-11 | 04:30 | 04:41 | 0.2 | Set up CLAUDE.md and skill-pack checks; researched free hosting (Vercel, Render, Koyeb, Railway, Cloud Run, Fly, Oracle, Cloudflare) and database/cache options | 0.8 |
+| 2026-12-11 | 04:41 | 05:04 | 0.4 | Accounts: Vercel (Hobby), TomTom (key tested: 3 truck routes Chicago→Denver), Neon Postgres + Upstash Redis free tiers in US East via Vercel | 1.2 |
