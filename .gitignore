@@ -1,0 +1,18 @@
+# secrets
+.env
+.env.*
+!.env.example
+# local tooling state
+.serena/
+.claude/.state/
+.claude/settings.local.json
+# python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+# node
+node_modules/
+dist/
+# private notes (recruiter email details) — not for the public repo
+docs/assessment-brief.md

@@ -1,0 +1,23 @@
+<type>(<feature-slug>): <≤72-char imperative summary>
+
+# ── Body ──────────────────────────────────────────────────────────────
+# What changed and WHY, in plain language. Wrap at ~72 cols.
+
+
+# ── Machine-readable trailers (keep the two Required; fill the rest) ───
+Goal: <why this change exists — the outcome it produces>
+Impact: <what it changes for users / the system — a screen change names the screen and what it now shows>
+# Paths: <key files or dirs touched>
+# Depends-on: <feature-slug(s) this builds on>
+# Affects: <downstream feature-slug(s) this may ripple into>
+# Tests: <spec file(s) / how this was verified>
+# Co-Authored-By: Claude <noreply@anthropic.com>
+
+# ── Convention (enforced by evidence-commit-convention) ───────────────
+# • Header MUST be `type(<feature-slug>): summary`
+#   type ∈ feat|fix|docs|refactor|test|chore|perf|build|ci|style
+#   <feature-slug> MUST be a real slug in .claude/FEATURES.md
+# • Required trailers: `Goal:` and `Impact:`
+# • Lines starting with `#` are ignored by git.
+# Enforcement is LENIENT (warn) by default; set commit_convention_enforced
+# in the stack config (or FSP_COMMIT_CONVENTION_ENFORCED=1) to hard-block.

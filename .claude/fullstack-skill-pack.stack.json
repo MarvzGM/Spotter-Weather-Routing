@@ -1,0 +1,78 @@
+{
+  "stack": "generic-fullstack",
+  "confidence": "asked",
+  "detected_markers": [
+    "empty folder; owner chose tag: Django API (backend/) + React/Vite/TS (frontend/)"
+  ],
+  "configured_at": "2026-12-10T20:06:26Z",
+  "configured_by": "fullstack-skill-pack:setup",
+  "architecture_rules": {},
+  "evidence_activation": {},
+  "prod_markers": [],
+  "framework_primitives": [],
+  "deploy_commands": [],
+  "cloudflare_protected_domains": [],
+  "e2e_coverage": {
+    "enabled": false,
+    "features_index_path": ".claude/FEATURES.md",
+    "spec_patterns": [
+      "e2e/specs/<slug>.spec.ts"
+    ],
+    "e2e_command": "npm run e2e -- {spec_path}",
+    "stale_warn": true,
+    "staleness_exempt_globs": [
+      "dist/**",
+      "build/**",
+      "node_modules/**"
+    ],
+    "be_framework": "express",
+    "allow_memory_evidence": true,
+    "page_object_globs": [
+      "**/*.page.ts",
+      "**/*.pom.ts",
+      "**/pages/**"
+    ],
+    "helper_globs": [
+      "**/helpers/**",
+      "**/fixtures/**"
+    ],
+    "selector_quality": {
+      "bad_selector_high_conf": {
+        "mode": "warn"
+      }
+    },
+    "no_corners": {
+      "enabled": true,
+      "min_count": 3,
+      "placeholder_patterns": [
+        "expect\\(true\\)\\.toBe\\(true\\)",
+        "expect\\(1\\)\\.toBe\\(1\\)",
+        "expect\\.anything\\(\\)",
+        "expect\\(undefined\\)\\.toBeFalsy\\(\\)",
+        "expect\\(null\\)\\.toBeNull\\(\\)",
+        "expect\\(\\{\\}\\)\\.toBeDefined\\(\\)"
+      ],
+      "checks": {
+        "min_count": true,
+        "no_assertion": true,
+        "placeholder_assertion": true,
+        "missing_route": true,
+        "no_journey": true,
+        "not_ui_walk": true,
+        "skip_unauthorized": true,
+        "missing_be_route": true,
+        "missing_validation_test": true,
+        "source_unread": true,
+        "bad_selector_high_conf": true,
+        "orphan_be_route": true,
+        "hardcoded_design_assert": true
+      }
+    }
+  },
+  "ci_tooling": {
+    "gh": true,
+    "gh_authed": true,
+    "act": false,
+    "docker": true
+  }
+}

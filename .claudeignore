@@ -1,0 +1,60 @@
+# .claudeignore — paths Claude Code tools should treat as off-limits by default.
+# Patterns use gitignore syntax. Seeded by /fullstack-skill-pack:setup.
+# Safe to edit per-project; safe to delete if you don't want any exclusions.
+
+# Build output / dependencies
+node_modules/
+dist/
+build/
+.next/
+.nuxt/
+.output/
+.svelte-kit/
+.vite/
+.turbo/
+
+# Package manager noise
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lockb
+
+# Environment + secrets
+.env
+.env.*
+!.env.example
+
+# Large binaries + media
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.pdf
+*.mov
+*.mp4
+*.webm
+
+# Generated artifacts (frontend)
+*.min.js
+*.min.css
+*.map
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Project-specific caches
+.cache/
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Temporary / scratch
+.tmp/
+tmp/
+temporary screenshots/
