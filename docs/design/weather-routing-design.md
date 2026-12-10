@@ -66,6 +66,9 @@ Apple/Google Maps patterns (route bubbles you tap, phone bottom sheet, desktop f
 Route LINES are coloured by weather risk. Each route BUBBLE shows time + a traffic car icon with a word, coloured
 green/amber/red ("Light traffic" / "+18 min" / "+45 min heavy"), and tags Safest / Fastest / both. Traffic data from
 TomTom (traffic sections + delay); a Traffic view in Layers recolours lines by traffic.
+GPS "Start" mode is IN (owner, 2026-12-11): your dot on the chosen route, time left, new arrival times from your real
+position, and a calm warning when the weather ahead changes ("Strong winds in 40 miles — stop at the next rest area").
+No turn-by-turn. Estimate ~1–1.5 h using built-in tools (MapLibre location control, turf maths, Playwright fake location).
 
 Follows the Parking App's process, scaled down to this 16-hour job:
 
