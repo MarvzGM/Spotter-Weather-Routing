@@ -57,6 +57,16 @@ rules the app uses.
 
 ### 2b. How the screens are designed (owner approved 2026-12-11)
 
+**Owner direction (2026-12-11):** goal = answer "which route, and is it safe to leave now?" — safety is WEATHER risk
+(forecast wind/rain/snow at the truck's ETA, load weight raises wind risk); traffic only affects drive time.
+Priority: (1) the answer with its reason, (2) routes on the map, (3) comparison, (4) when the weather hits
+(heatmap + slider), (5) checkpoint detail on demand. Calm by default, more on demand, nothing that shouts at a driver.
+Look: polished like Parking App (raised cards, soft shadows, tinted icon tiles, bold/muted type, pill buttons) and
+Apple/Google Maps patterns (route bubbles you tap, phone bottom sheet, desktop floating left panel, Layers button).
+Route LINES are coloured by weather risk. Each route BUBBLE shows time + a traffic car icon with a word, coloured
+green/amber/red ("Light traffic" / "+18 min" / "+45 min heavy"), and tags Safest / Fastest / both. Traffic data from
+TomTom (traffic sections + delay); a Traffic view in Layers recolours lines by traffic.
+
 Follows the Parking App's process, scaled down to this 16-hour job:
 
 - **One rules file** for screen decisions: `docs/design/SCREEN_RULES.md` (each rule dated, with who decided).
