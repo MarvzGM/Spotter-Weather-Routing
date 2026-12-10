@@ -74,5 +74,6 @@
     "gh_authed": true,
     "act": false,
     "docker": true
-  }
+  },
+  "project_version": "0.1.0"
 }
