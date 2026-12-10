@@ -1,0 +1,134 @@
+/* Design tokens — 3-tier (primitive → semantic → component).
+   CARDINAL RULE: component CSS uses semantic/component tokens — never a primitive, never a raw value.
+   Standards: W3C DTCG naming · Radix 12-step color · Utopia fluid clamp (type/space) · 1.2 modular scale.
+   ONE EDIT POINT: change --km-brand-9 below and the whole UI recolors (other brand steps are tints/shades). */
+
+/* ── TIER 1 — PRIMITIVES (raw values, zero meaning; consumed only by the semantic tier) ── */
+:root {
+  /* neutral ramp (Radix-style 12-step) */
+  --km-neutral-1:#fcfcfc; --km-neutral-2:#f8f9fa; --km-neutral-3:#f1f3f5; --km-neutral-4:#eceef0;
+  --km-neutral-5:#e6e8eb; --km-neutral-6:#dfe3e6; --km-neutral-7:#d7dbdf; --km-neutral-8:#c1c8cd;
+  --km-neutral-9:#889096; --km-neutral-10:#7e868c; --km-neutral-11:#687076; --km-neutral-12:#11181c;
+  /* brand ramp — REPLACE --km-brand-9 with your brand hue; other steps are tints/shades of it */
+  --km-brand-1:#f5f8ff; --km-brand-2:#ebf1ff; --km-brand-6:#8fb0ff; --km-brand-9:#2558d6;
+  --km-brand-10:#1b47b8; --km-brand-11:#1a3f9e; --km-brand-12:#0a1f52;
+  /* status hues (Radix step 9 solids) */
+  --km-green-9:#2e7d52; --km-amber-9:#b45309; --km-red-9:#d32f2f; --km-blue-9:#2558d6;
+  /* dark-scheme surface pair (consumed only by the [data-theme="dark"] overrides) */
+  --km-dark-1:#0e1215; --km-dark-2:#1c2226;
+
+  /* fluid space ramp (Utopia clamp; min@360px → max@1240px, 1.2 modular scale) */
+  --km-space-2xs: clamp(0.50rem, 0.46rem + 0.18vw, 0.63rem);
+  --km-space-xs:  clamp(0.63rem, 0.57rem + 0.27vw, 0.81rem);
+  --km-space-s:   clamp(0.75rem, 0.68rem + 0.36vw, 1.00rem);
+  --km-space-m:   clamp(1.13rem, 1.01rem + 0.61vw, 1.50rem);
+  --km-space-l:   clamp(1.50rem, 1.34rem + 0.82vw, 2.00rem);
+  --km-space-xl:  clamp(2.25rem, 2.01rem + 1.23vw, 3.00rem);
+
+  /* fluid type ramp (Utopia clamp; base 16→19px, 1.2 modular scale) */
+  --km-size-100: clamp(0.83rem, 0.80rem + 0.15vw, 0.95rem); /* small   */
+  --km-size-300: clamp(1.00rem, 0.95rem + 0.27vw, 1.19rem); /* body    */
+  --km-size-400: clamp(1.20rem, 1.12rem + 0.41vw, 1.48rem); /* lead    */
+  --km-size-600: clamp(1.73rem, 1.55rem + 0.89vw, 2.31rem); /* h2      */
+  --km-size-800: clamp(2.49rem, 2.15rem + 1.71vw, 3.61rem); /* display */
+
+  /* radius (static; corners don't need fluid scaling) */
+  --km-radius-sm:6px; --km-radius-md:12px; --km-radius-pill:999px;
+
+  /* type families — REPLACE with a distinctive display face + a refined body face */
+  --km-font-display: Georgia, 'Times New Roman', serif;
+  --km-font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* line-height ramp */
+  --km-lh-tight:1.1; --km-lh-snug:1.25; --km-lh-base:1.5; --km-lh-loose:1.7;
+  /* letter-spacing (tracking) ramp */
+  --km-ls-tight:-0.01em; --km-ls-normal:0; --km-ls-wide:0.08em; --km-ls-eyebrow:0.18em;
+  /* shadow scale */
+  --km-shadow-sm:0 1px 2px rgba(17,24,28,.08);
+  --km-shadow-md:0 6px 18px -6px rgba(17,24,28,.16);
+  --km-shadow-lg:0 18px 40px -12px rgba(17,24,28,.24);
+  /* motion — UI transition duration + easing tiers */
+  --km-dur-fast:120ms; --km-dur-base:200ms; --km-dur-slow:360ms;
+  --km-ease-out:cubic-bezier(.2,.7,.2,1); --km-ease-in-out:cubic-bezier(.65,0,.35,1);
+  /* focus-ring hue — REPLACE alongside --km-brand-9 */
+  --km-focus:#2558d6;
+
+  /* z-index ladder — named by intent; each scrim sits one rung BELOW its panel so a
+     backdrop can never cover what it dims. Never write a raw z-index in component CSS. */
+  --km-z-base:1; --km-z-dropdown:100; --km-z-sticky:200;
+  --km-z-drawer-scrim:290; --km-z-drawer:300;
+  --km-z-modal-scrim:490;  --km-z-modal:500; --km-z-toast:600;
+  --prim-accent: #1d4ed8;
+  --prim-radius-sm: 6px;
+  --prim-radius-md: 12px;
+  --prim-radius-lg: 20px;
+  --prim-radius-pill: 999px;
+}
+
+/* ── TIER 2 — SEMANTIC (intent aliases → primitives only; ~95% of CSS consumes THIS tier) ── */
+:root {
+  --color-brand:var(--km-brand-9);         --color-brand-hover:var(--km-brand-10);
+  --surface-base:var(--km-neutral-1);      --surface-elevated:var(--km-neutral-2);
+  --color-text:var(--km-neutral-12);       --color-text-muted:var(--km-neutral-11);
+  --color-line:var(--km-neutral-6);
+  --color-success:var(--km-green-9);       --color-warning:var(--km-amber-9);
+  --color-danger:var(--km-red-9);          --color-info:var(--km-blue-9);
+  --text-body:var(--km-size-300);          --text-lead:var(--km-size-400);
+  --text-h2:var(--km-size-600);            --text-display:var(--km-size-800);
+  --space-inset-sm:var(--km-space-s);      --space-inset-md:var(--km-space-m);
+  --space-inset-lg:var(--km-space-l);      --space-stack-md:var(--km-space-m);
+  --radius-control:var(--km-radius-sm);    --radius-card:var(--km-radius-md);
+  /* type roles */
+  --font-display:var(--km-font-display);   --font-body:var(--km-font-body);
+  --leading-tight:var(--km-lh-tight);      --leading-body:var(--km-lh-base);
+  --tracking-wide:var(--km-ls-wide);       --tracking-eyebrow:var(--km-ls-eyebrow);
+  /* shadow roles */
+  --shadow-card:var(--km-shadow-md);       --shadow-overlay:var(--km-shadow-lg);
+  /* motion roles (duration + easing, ready for `transition:` shorthand) */
+  --motion-hover:var(--km-dur-fast) var(--km-ease-out);
+  --motion-reveal:var(--km-dur-slow) var(--km-ease-out);
+  /* interactive-state roles */
+  --color-focus:var(--km-focus);
+  --color-disabled-bg:var(--km-neutral-3); --color-disabled-text:var(--km-neutral-8);
+  --color-disabled-line:var(--km-neutral-6);
+  /* z-index roles (intent → ladder; component CSS consumes THESE, never --km-z-*) */
+  --z-dropdown:var(--km-z-dropdown); --z-sticky:var(--km-z-sticky);
+  --z-drawer-scrim:var(--km-z-drawer-scrim); --z-drawer:var(--km-z-drawer);
+  --z-modal-scrim:var(--km-z-modal-scrim); --z-modal:var(--km-z-modal);
+  --z-toast:var(--km-z-toast);
+  --accent: var(--prim-accent);
+  --radius-sm: var(--prim-radius-sm);
+  --radius-md: var(--prim-radius-md);
+  --radius-lg: var(--prim-radius-lg);
+  --radius-pill: var(--prim-radius-pill);
+}
+
+/* Dark theme — override SEMANTIC roles only (never primitives, never components);
+   everything downstream recolors automatically. Starter maps the neutral ramp
+   inverted; tune per brand. Toggle: <html data-theme="dark">. */
+[data-theme="dark"] {
+  --surface-base:var(--km-dark-1);         --surface-elevated:var(--km-dark-2);
+  --color-text:var(--km-neutral-1);        --color-text-muted:var(--km-neutral-7);
+  --color-line:var(--km-neutral-11);
+  --color-disabled-bg:var(--km-neutral-11); --color-disabled-text:var(--km-neutral-9);
+  --accent: var(--prim-accent);
+  --radius-sm: var(--prim-radius-sm);
+  --radius-md: var(--prim-radius-md);
+  --radius-lg: var(--prim-radius-lg);
+  --radius-pill: var(--prim-radius-pill);
+}
+
+/* ── TIER 3 — COMPONENT (deviations only → semantic, never a primitive) ── */
+:root {
+  --btn-primary-bg:var(--color-brand);     --btn-primary-bg-hover:var(--color-brand-hover);
+  --btn-primary-fg:var(--surface-base);    --card-border:var(--color-line);
+  --btn-primary-focus:var(--color-focus);  --card-shadow:var(--shadow-card);
+  --btn-disabled-bg:var(--color-disabled-bg); --btn-disabled-fg:var(--color-disabled-text);
+}
+
+/* Respect the user's reduced-motion preference — neutralize the motion primitives
+   system-wide; every semantic/component token that references them follows. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --km-dur-fast:0.01ms; --km-dur-base:0.01ms; --km-dur-slow:0.01ms;
+  }
+}

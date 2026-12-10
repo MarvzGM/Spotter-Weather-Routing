@@ -109,7 +109,7 @@ b.a{color:var(--accent)}
   </figure>
   <ul class="rules">
     <li><b>Why layers:</b> if a provider changes (TomTom to another), only its adapter changes.</li>
-    <li><b>Security sits in one place:</b> input checks, rate limits and error messages all live in <code>api/</code>.</li>
+    <li><b>Security:</b> input checks, rate limits and error messages live in <code>api/</code>; route rules in <code>services/</code>; security headers at Vercel.</li>
     <li><b>Speed:</b> forecasts and routes are cached in Redis, so a repeat trip doesn't call the providers again.</li>
   </ul>
 </section>

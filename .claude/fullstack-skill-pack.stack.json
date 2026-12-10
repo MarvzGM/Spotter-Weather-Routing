@@ -75,5 +75,11 @@
     "act": false,
     "docker": true
   },
-  "project_version": "0.1.0"
+  "project_version": "0.1.0",
+  "design_tokens": {
+    "source": "frontend/src/shared/styles/tokens.css",
+    "enforced": true,
+    "baseline": 649,
+    "allowlist": []
+  }
 }
