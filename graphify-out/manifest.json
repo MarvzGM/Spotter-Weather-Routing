@@ -1,0 +1,92 @@
+{
+  ".claude/fullstack-skill-pack.stack.json": {
+    "mtime": 1796934725.6805315,
+    "seen": 1796934792.764353,
+    "ast_hash": "d7e5b1880b01430fc31c973b00d732f3",
+    "semantic_hash": ""
+  },
+  ".claude/FEATURES.md": {
+    "mtime": 1796933186.786631,
+    "seen": 1796934792.7643578,
+    "ast_hash": "c445360fa56f9ca8931d3fb1bf0a7b7d",
+    "semantic_hash": ""
+  },
+  ".claude/KnownRaces.md": {
+    "mtime": 1796933186.7734542,
+    "seen": 1796934792.76436,
+    "ast_hash": "13fd84ee3b9ec15604fd9ba40550230d",
+    "semantic_hash": ""
+  },
+  ".claude/MILESTONES.md": {
+    "mtime": 1796933186.784896,
+    "seen": 1796934792.764361,
+    "ast_hash": "40b2a3b88ad4e70bb39f76d7cd10cafc",
+    "semantic_hash": ""
+  },
+  ".claude/PROJECT_CONFIG.quick.md": {
+    "mtime": 1796933186.783505,
+    "seen": 1796934792.764362,
+    "ast_hash": "b8ba32568123aec0f97d0ba83b7b2964",
+    "semantic_hash": ""
+  },
+  ".claude/TEST_CASES.md": {
+    "mtime": 1796933186.7926474,
+    "seen": 1796934792.764362,
+    "ast_hash": "8558598280410d98c5a88768f8a84bfa",
+    "semantic_hash": ""
+  },
+  ".claude/project-skills/fullstack-skill-pack/architecture/PROJECT_CONFIG.md": {
+    "mtime": 1796933186.7280395,
+    "seen": 1796934792.764363,
+    "ast_hash": "802a6ae7693cf27be1ccb48d4081aef3",
+    "semantic_hash": ""
+  },
+  ".claude/project-skills/fullstack-skill-pack/backend-optimization/PROJECT_CONFIG.md": {
+    "mtime": 1796933186.7373748,
+    "seen": 1796934792.764364,
+    "ast_hash": "a61a0984cc504e442b5ecca6cb11dd4b",
+    "semantic_hash": ""
+  },
+  ".claude/project-skills/fullstack-skill-pack/frontend-design/PROJECT_CONFIG.md": {
+    "mtime": 1796933186.731879,
+    "seen": 1796934792.764364,
+    "ast_hash": "30aed85e4bd51582148139d3b68eb315",
+    "semantic_hash": ""
+  },
+  ".claude/project-skills/fullstack-skill-pack/testing/PROJECT_CONFIG.md": {
+    "mtime": 1796933186.761773,
+    "seen": 1796934792.764365,
+    "ast_hash": "fdc552add6d3409ca13e360fe69d83f4",
+    "semantic_hash": ""
+  },
+  "ARCHITECTURE.md": {
+    "mtime": 1796933186.7914562,
+    "seen": 1796934792.7643661,
+    "ast_hash": "a13d4d0caa1f915bf407c4d55cf4246a",
+    "semantic_hash": ""
+  },
+  "CHECKLIST.md": {
+    "mtime": 1796933186.7872024,
+    "seen": 1796934792.764367,
+    "ast_hash": "19f1078dda05d1077389e2204fe4bdc8",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1796934735.4875855,
+    "seen": 1796934792.7643678,
+    "ast_hash": "488edd9234368baecc63c5399710abc3",
+    "semantic_hash": ""
+  },
+  "TIMELOG.md": {
+    "mtime": 1796934566.9530735,
+    "seen": 1796934792.7643678,
+    "ast_hash": "42b38e87751003f51a07385dd0c4cbe8",
+    "semantic_hash": ""
+  },
+  "docs/research/routing-api-choice.md": {
+    "mtime": 1796933365.411797,
+    "seen": 1796934792.764369,
+    "ast_hash": "c3c191dd7d5eff864bdb0f2d50cfbc1c",
+    "semantic_hash": ""
+  }
+}
