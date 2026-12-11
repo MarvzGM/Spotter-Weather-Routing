@@ -25,3 +25,8 @@ coverage/
 .coverage
 htmlcov/
 .vercel/
+
+# Playwright e2e output (T9)
+frontend/e2e/.test-results/
+frontend/e2e/.shots/
+playwright-report/
