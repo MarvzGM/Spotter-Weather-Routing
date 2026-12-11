@@ -45,3 +45,21 @@ Gap: neither places fixed bubbles on lines (hover popups only — weak on phones
 Our rule: one feature per risk stretch, data-driven line-color; selected route drawn last; wide transparent hit layer;
 bubble at the midpoint of the stretch farthest from the other routes, symbol with variable anchor, sort key (selected
 first), no overlap; tap bubble selects the route.
+
+## 6. Chrome AND Safari — what made Parking App work on both (owner's own project)
+Source: Parking App `tests/guards/iphoneTraps.ts` + `iphone-traps.test.ts`, `docs/design-system-map.md` §9,
+PARKING_RULES §14 (2026-12-04, 2026-12-08), `docs/base-parts.md`.
+1. **No layout from the window height** — no `innerHeight`, no `vh` (Safari's bottom bar slides ~80 px); use `dvh` or
+   the last measured layout. (Our sheet already measures its container — same rule.)
+2. **No CSS `zoom`** — Safari divides measured positions by it; scale with rem × a dial instead.
+3. **No page-size SVG/CSS masks** — Safari re-draws while scrolling (200–400 ms stalls).
+4. **Notch and home bar** — `viewport-fit=cover` + `env(safe-area-inset-*)` as --safe-top / --safe-bottom on every bar,
+   sheet and pinned element (our bottom sheet and GPS bar need it).
+5. **Field text ≥ 16 px on iPhone** — otherwise Safari zooms in when a field is tapped (origin/destination fields).
+6. **Pull to refresh / sheet swipe built in-app** — Android gives some gestures free, iPhone does not.
+7. **How it was proven:** a code guard test (vitest) that fails on each trap, with "cheats" it must also catch; every
+   piece run in Playwright **WebKit** as well as Chrome; touch, location and keyboard pieces spot-checked on the **iPhone
+   simulator**, because WebKit on a Mac is not an iPhone. Desktop WebKit cannot fake touch — swipe tests run in Chrome,
+   the iPhone swipe on the simulator.
+Our rule: copy the guard idea (our own small `iphoneTraps` test over frontend/src), run e2e in Chrome + WebKit, and
+spot-check the sheet, GPS and field taps on the iPhone simulator before sign-off.
