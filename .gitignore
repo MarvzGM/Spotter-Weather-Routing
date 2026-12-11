@@ -18,3 +18,10 @@ dist/
 docs/assessment-brief.md
 test-results/
 playwright-report/
+# build and local run output (added before T1)
+*.sqlite3
+staticfiles/
+coverage/
+.coverage
+htmlcov/
+.vercel/
