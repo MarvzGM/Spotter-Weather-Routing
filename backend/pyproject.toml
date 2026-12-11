@@ -5,6 +5,9 @@ requires-python = ">=3.12"
 dependencies = [
     "django>=5.2,<5.3",
     "djangorestframework>=3.16,<3.19",
+    "httpx>=0.29.0",
+    "redis>=8.2.0",
+    "tzfpy>=2.1.2",
 ]
 
 [dependency-groups]
