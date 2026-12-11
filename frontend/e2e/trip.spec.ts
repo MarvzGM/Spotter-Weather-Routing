@@ -161,7 +161,11 @@ test.describe('computer 1280 · light', () => {
   });
 
   test('offline shows the notice and the planned routes stay usable', async ({ page, context, sweep }) => {
-    sweep.expect(/ERR_INTERNET_DISCONNECTED/); // map tiles cannot load while offline
+    // Map tiles cannot load while offline. Chrome names it ERR_INTERNET_DISCONNECTED; WebKit reports each failed tile
+    // as "WebKit encountered an internal error" (its console line carries no URL, so it is allowed in this test only).
+    sweep.expect(/ERR_INTERNET_DISCONNECTED/);
+    sweep.expect(/requestfailed: https:\/\/tiles\.openfreemap\.org\/.* WebKit encountered an internal error/);
+    sweep.expect(/^console: Failed to load resource: WebKit encountered an internal error$/);
     await openPlanned(page, tripQuery());
     await expect(page.locator('.maplibregl-canvas')).toBeVisible(); // the lazy map chunk has loaded
     await context.setOffline(true);
