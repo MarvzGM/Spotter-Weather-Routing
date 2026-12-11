@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spotter Routes — planner (computer)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+    /* Scrollbars follow the theme (thin, rounded thumb, clear track). First in the sheet so a board's own scrollbar-width:none still wins. */
+    .th { --sb-thumb: #555555; color-scheme: dark; } .th.lt { --sb-thumb: #a3a39e; color-scheme: light; }
+    .th, .th * { scrollbar-width: thin; scrollbar-color: var(--sb-thumb) transparent; }
+    .th ::-webkit-scrollbar, .th::-webkit-scrollbar { width: 6px; height: 6px; }
+    .th ::-webkit-scrollbar-track, .th::-webkit-scrollbar-track { background: transparent; }
+    .th ::-webkit-scrollbar-thumb, .th::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: var(--radius-sm); }
+    /* The page itself scrolls on tall screens: theme its bar too (html sits outside .th, so key it on the board's theme with :has). */
+    html:has(.th) { --page-bg: #0d0d0d; --page-thumb: #555555; color-scheme: dark; scrollbar-width: thin; scrollbar-color: var(--page-thumb) var(--page-bg); background: var(--page-bg); }
+    html:has(.th.lt) { --page-bg: #f7f7f6; --page-thumb: #a3a39e; color-scheme: light; scrollbar-color: var(--page-thumb) var(--page-bg); background: var(--page-bg); }
+    .th{--mark:#c2410c;--on-mark:#ffffff;--mark-shadow:0 2px 8px rgba(0,0,0,0.35);--bg:#0d0d0d;--card:#1a1a1a;--card2:#141414;--input:#222222;--chip:#2a2a2a;--line:#262626;--border:#333333;--border2:#3a3a3a;--btn-edge:#555555;--fg:#ffffff;--fg2:#d1d5db;--fg3:#e5e7eb;--muted:#9ca3af;--faint:#8b919c;--ink:var(--accent);--sel-ring:#7ff3e2;--some:#2dd4bf;--nearly:#f59e0b;--danger:#f87171;--danger-fg:#1f0505;--off:#555555;--short:#1f4d47;--short-bd:#2f5f58;--taken:#3a3a3a;--taken-fg:#bbbbbb;--shadow-1:0 6px 18px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.08);--accent:#1d4ed8;--radius-sm:6px;--radius-md:12px;--radius-lg:20px;--radius-pill:999px;--on-accent:#04201c;--on-picture:#ffffff;--on-picture-line:rgba(255,255,255,0.7);--scrim:rgba(0,0,0,0.55);--picture-shade:rgba(0,0,0,0.6);--badge-bg:rgba(0,0,0,0.78);--ink-wash:color-mix(in srgb, var(--accent) 8%, transparent);--ink-wash-2:color-mix(in srgb, var(--accent) 12%, transparent);--ink-edge:color-mix(in srgb, var(--accent) 35%, transparent);--danger-wash:rgba(248,113,113,0.12);--skeleton-shine:rgba(255,255,255,0.07);--poster-1:linear-gradient(135deg, #0f5132, var(--accent));--poster-2:linear-gradient(135deg, #3b0764, #9333ea);--poster-3:linear-gradient(135deg, #7c2d12, #f97316);--poster-4:linear-gradient(135deg, #1e3a8a, #3b82f6);--poster-5:linear-gradient(135deg, #134e4a, #14b8a6);--poster-6:linear-gradient(135deg, #14532d, #16a34a);--poster-7:linear-gradient(135deg, #881337, #f43f5e);--poster-8:linear-gradient(135deg, #450a0a, #b91c1c);--band:#0f766e;--good:#34d399;--soft:#173f3a;--blue:#60a5fa} .th.lt{--bg:#f7f7f6;--card:#ffffff;--card2:#f0f0ee;--input:#eeeeec;--chip:#e5e5e3;--line:#e5e5e3;--border:#a3a39e;--border2:#c4c4c0;--btn-edge:#a3a39e;--fg:#101010;--fg2:#374151;--fg3:#1f2937;--muted:#4b5563;--faint:#5f6672;--ink:#00796b;--sel-ring:#00695c;--some:#0f766e;--nearly:#b05109;--danger:#b91c1c;--danger-fg:#ffffff;--off:#8a8f98;--short:#8fd3c8;--short-bd:#5fb8aa;--taken:#d4d4d1;--taken-fg:#374151;--shadow-1:0 4px 14px rgba(0,0,0,0.12), 0 1px 3px rgba(0,0,0,0.08);--accent:#1d4ed8;--radius-sm:6px;--radius-md:12px;--radius-lg:20px;--radius-pill:999px;--on-accent:#04201c;--on-picture:#ffffff;--on-picture-line:rgba(255,255,255,0.7);--scrim:rgba(0,0,0,0.55);--picture-shade:rgba(0,0,0,0.6);--badge-bg:rgba(0,0,0,0.78);--ink-wash:color-mix(in srgb, var(--accent) 8%, transparent);--ink-wash-2:color-mix(in srgb, var(--accent) 12%, transparent);--ink-edge:color-mix(in srgb, var(--accent) 35%, transparent);--danger-wash:rgba(248,113,113,0.12);--skeleton-shine:rgba(255,255,255,0.45);--poster-1:linear-gradient(135deg, #0f5132, var(--accent));--poster-2:linear-gradient(135deg, #3b0764, #9333ea);--poster-3:linear-gradient(135deg, #7c2d12, #f97316);--poster-4:linear-gradient(135deg, #1e3a8a, #3b82f6);--poster-5:linear-gradient(135deg, #134e4a, #14b8a6);--poster-6:linear-gradient(135deg, #14532d, #16a34a);--poster-7:linear-gradient(135deg, #881337, #f43f5e);--poster-8:linear-gradient(135deg, #450a0a, #b91c1c);--band:#0f766e;--good:#047857;--soft:#d7efeb;--blue:#1d4ed8}
+    .card { background: var(--card); border-radius: var(--radius-lg); padding: 12px; box-shadow: var(--shadow-1); }
+    .inp { width: 100%; height: 42px; box-sizing: border-box; background: var(--input); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--fg); padding: 8px; font-size: 14px; margin-top: 4px; font-family: inherit; }
+    .inp::placeholder { color: var(--faint); }
+    .sec { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 16px 0 8px; font-size: 16px; font-weight: 700; }
+    .lbl { display: block; color: var(--muted); font-size: 12px; margin-top: 12px; }
+    .mainbtn { box-sizing: border-box; height: 44px; padding: 0 16px; border-radius: var(--radius-pill); border: none; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 600; font-family: inherit; cursor: pointer; }
+    .secbtn { box-sizing: border-box; height: 40px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--btn-edge); background: none; color: var(--fg); font-size: 14px; font-weight: 500; font-family: inherit; cursor: pointer; }
+    .iconbtn { flex: none; box-sizing: border-box; width: 44px; height: 44px; border-radius: var(--radius-pill); border: 1px solid var(--btn-edge); background: none; color: var(--fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    .kv { display: flex; justify-content: space-between; gap: 12px; min-height: 36px; align-items: center; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .flash { display: flex; gap: 8px; align-items: flex-start; padding: 8px 12px; border-radius: var(--radius-md); background: var(--ink-wash-2); border: 1px solid var(--ink-edge); font-size: 13px; margin-top: 12px; line-height: 1.4; }
+    .flash span:first-child { color: var(--ink); font-weight: 700; }
+    .undo { margin-left: auto; height: 36px; padding: 0 12px; border-radius: var(--radius-pill); border: 1px solid var(--border2); background: var(--card); color: var(--fg); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .ovl { position: absolute; inset: 0; z-index: 50; background: var(--scrim); display: flex; align-items: flex-end; }
+    .ovl > .ovlx { position: absolute; inset: 0; border: none; background: none; padding: 0; cursor: default; }
+    .sheet { width: 100%; max-height: 92%; overflow-y: auto; background: var(--card); border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 16px 16px 24px; box-sizing: border-box; }
+    .grab { width: 40px; height: 4px; border-radius: var(--radius-pill); background: var(--border2); margin: 0 auto 12px; }
+    .tag { font-size: 12px; font-weight: 600; color: var(--ink); letter-spacing: 0.06em; }
+    .hintx { margin: 4px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+    /* states:start — loading and couldn't-load views. */
+    @keyframes ldsh { from { background-position: -240px 0; } to { background-position: 240px 0; } }
+    @keyframes ldsp { to { transform: rotate(360deg); } }
+    .th .sk { display: block; border-radius: var(--radius-sm); background: var(--chip) linear-gradient(90deg, transparent, var(--skeleton-shine), transparent) no-repeat; background-size: 240px 100%; animation: ldsh 1.2s linear infinite; }
+    .th.lt .sk { background-image: linear-gradient(90deg, transparent, var(--skeleton-shine), transparent); }
+    .th .spin { display: inline-block; flex: none; box-sizing: border-box; width: 18px; height: 18px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: ldsp 0.8s linear infinite; vertical-align: -3px; }
+    @media (prefers-reduced-motion: reduce) { .th .sk, .th .spin { animation: none; } }
+    .th .ldov { position: fixed; left: 0; right: 0; z-index: 60; box-sizing: border-box; overflow: hidden; padding: 12px 16px; background: var(--bg); }
+    .th .ldrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .th .ldcol { flex: 1; min-width: 0; display: grid; gap: 8px; }
+    .th .ldd { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 24px; padding: 0 16px; }
+    .th .ldfail { max-width: 420px; margin: 48px auto 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 24px; border-radius: var(--radius-lg); background: var(--card); box-shadow: var(--shadow-1, none); text-align: center; }
+    .th .ldfail b { font-size: 16px; }
+    .th .ldfail span { font-size: 13px; color: var(--muted); }
+    .th .ldfail button { margin-top: 8px; height: 40px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--btn-edge, var(--border2)); background: none; color: var(--fg); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+    /* states:end */
+
+body { margin: 0; }
+button, input, textarea, select { font-family: inherit; }
+.th a { color: var(--ink); }
+.th .flash:has(.undo) { align-items: center; }
+.ovl > .sheet { position: relative; z-index: 1; }
+/* The preview switches (preview only, never built): dashed orange round buttons on the right edge. */
+.pvsw { position: fixed; right: 6px; z-index: 99; width: 36px; height: 36px; border-radius: 50%; border: 2px dashed var(--on-mark); background: var(--mark); color: var(--on-mark); display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; box-shadow: var(--mark-shadow); }
+.mkbar { background: var(--mark); color: var(--on-mark); font-size: 12px; font-weight: 600; padding: 6px 16px; text-align: center; }
+.chg { outline: 2px dashed var(--mark); outline-offset: 2px; }
+.row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; box-sizing: border-box; padding: 8px 0; border: none; border-bottom: 1px solid var(--line); background: none; color: var(--fg); text-align: left; cursor: pointer; font-size: 14px; }
+.row:last-child { border-bottom: none; }
+.row .av { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ink-wash-2); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+.row .t { flex: 1; min-width: 0; }
+.row .t b { display: block; font-weight: 600; }
+.row .t span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+.row[aria-current="true"] { background: var(--ink-wash); }
+.lnkrow { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.lnkbtn { display: inline-flex; align-items: center; box-sizing: border-box; height: 36px; padding: 0 12px; border-radius: var(--radius-sm); border: 1px solid var(--btn-edge); color: var(--fg); text-decoration: none; font-size: 14px; font-weight: 500; }
+.th .lnkbtn { color: var(--fg); }
+.pnl { background: var(--card); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow-1); }
+.acts { display: flex; gap: 8px; margin-top: 16px; }
+
+
+.th{--risk-low:#4ade80;--risk-moderate:#facc15;--risk-high:#fb923c;--risk-severe:#f87171;--risk-notravel:#c084fc;
+--traffic-free:#4ade80;--traffic-slow:#facc15;--traffic-heavy:#f87171;--on-accent:#ffffff;--accent-fg:#93b4ff;
+--map-bg:#1b2026;--map-land:#222a31;--map-road:#3a434c;--map-water:#1d3447;--map-label:#9aa6b2;
+--route-halo:#0d0d0d;--heat-wind:#f87171;--heat-rain:#60a5fa;--you:#3b82f6;--you-ring:#ffffff;}
+.th.lt{--risk-low:#2e7d52;--risk-moderate:#a16207;--risk-high:#c2410c;--risk-severe:#b91c1c;--risk-notravel:#581c87;
+--traffic-free:#2e7d52;--traffic-slow:#b45309;--traffic-heavy:#d32f2f;--on-accent:#ffffff;--accent-fg:#1d4ed8;
+--map-bg:#eef0ec;--map-land:#e3e7df;--map-road:#ffffff;--map-water:#cfe0ef;--map-label:#4b5563;
+--route-halo:#ffffff;--heat-wind:#dc2626;--heat-rain:#2563eb;--you:#1d4ed8;--you-ring:#ffffff;}
+
+.mapbox { position: absolute; inset: 0; background: var(--map-bg); overflow: hidden; }
+.mapbox svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.city { position: absolute; display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--map-label); white-space: nowrap; pointer-events: none; }
+.city.l { transform: translate(-100%, -50%); flex-direction: row-reverse; margin-left: 5px; } .city.r { transform: translate(-5px, -50%); } .city.t { transform: translate(-5px, -100%); flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 5px; } .city.b { transform: translate(-5px, -5px); flex-direction: column; align-items: flex-start; gap: 3px; }
+.city i { width: 10px; height: 10px; border-radius: 50%; background: var(--fg); box-shadow: 0 0 0 3px var(--route-halo); }
+.blob { position: absolute; transform: translate(-50%, -50%); border-radius: 50%; pointer-events: none; filter: blur(28px); }
+.truck { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 0 0 3px var(--route-halo), var(--shadow-1); }
+.you { position: absolute; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; background: var(--you); box-shadow: 0 0 0 4px var(--you-ring), 0 0 0 14px color-mix(in srgb, var(--you) 22%, transparent); }
+.bub { position: absolute; transform: translate(-50%, -100%); display: inline-flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; min-height: 44px; box-sizing: border-box; border-radius: var(--radius-md); background: var(--card); color: var(--fg); border: 2px solid var(--line); box-shadow: var(--shadow-1); cursor: pointer; font: inherit; text-align: left; }
+.bub b { font-size: 15px; } .bub { white-space: nowrap; } .bub small { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+.bub[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.bub[aria-pressed="true"] small { color: var(--on-accent); }
+.bub:focus-visible, .chipb:focus-visible, .mapbtn:focus-visible, .rc:focus-visible, .seg button:focus-visible, .linkb:focus-visible { outline: 3px solid var(--accent-fg); outline-offset: 2px; }
+.tagw { font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.mapbtn { width: 44px; height: 44px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--card); color: var(--fg); display: grid; place-items: center; box-shadow: var(--shadow-1); cursor: pointer; }
+.mapbtn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent-fg); }
+.lyr { background: var(--card); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; font-size: 14px; cursor: pointer; background: none; border: none; color: var(--fg); padding: 0; font: inherit; text-align: left; width: 100%; }
+.sw .knob { width: 40px; height: 24px; border-radius: var(--radius-pill); background: var(--chip); position: relative; flex-shrink: 0; transition: background .2s ease-out; }
+.sw .knob::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--fg); transition: transform .2s ease-out; }
+.sw[aria-checked="true"] .knob { background: var(--accent); } .sw[aria-checked="true"] .knob::after { transform: translateX(16px); background: var(--on-accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; } .legend i { width: 14px; height: 6px; border-radius: var(--radius-pill); }
+.slider { background: var(--card); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: 10px 14px; display: flex; align-items: center; gap: 12px; }
+.slider input { flex: 1; accent-color: var(--accent); min-height: 44px; }
+.slider b { font-size: 14px; white-space: nowrap; min-width: 128px; }
+.card2 { background: var(--card); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: 16px; }
+.eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--accent-fg); }
+.ans h2 { margin: 6px 0 4px; font-size: 20px; line-height: 1.25; } .ans p { margin: 0; font-size: 14px; line-height: 1.45; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.fact { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--chip); font-size: 12px; font-weight: 500; }
+.fact.ok { background: color-mix(in srgb, var(--risk-low) 18%, transparent); }
+.fact.bad { background: color-mix(in srgb, var(--risk-notravel) 22%, transparent); }
+.strip { display: flex; height: 8px; border-radius: var(--radius-pill); overflow: hidden; gap: 2px; margin-top: 10px; }
+.acts2 { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.pill { min-height: 44px; padding: 0 18px; border-radius: var(--radius-pill); border: 1px solid var(--btn-edge); background: var(--card); color: var(--fg); font: inherit; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; text-decoration: none; }
+.pill.main { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.pill:hover { filter: brightness(1.08); } .pill:active { transform: translateY(1px); }
+.pill:focus-visible { outline: 3px solid var(--accent-fg); outline-offset: 2px; }
+.pill[disabled] { opacity: .55; cursor: progress; }
+.rc { display: block; box-sizing: border-box; width: 100%; min-width: 0; overflow-wrap: anywhere; text-align: left; font: inherit; color: var(--fg); background: var(--card); border: 2px solid var(--line); border-radius: var(--radius-lg); padding: 14px; cursor: pointer; }
+.rc[data-sel="true"] { border-color: var(--accent); }
+.rc .top { flex-wrap: wrap; }
+.rc .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; } .rc .top b { font-size: 18px; }
+.rc p { margin: 6px 0 0; font-size: 13px; line-height: 1.45; color: var(--fg); } .rc .sub { color: var(--muted); font-size: 13px; }
+.badge { display: inline-flex; align-items: center; min-height: 22px; padding: 0 8px; border-radius: var(--radius-pill); background: var(--ink-wash-2); color: var(--accent-fg); font-size: 11px; font-weight: 700; }
+.cp { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.cp .lv { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; } .cp .lv i { width: 10px; height: 10px; border-radius: 50%; }
+.cp .why { grid-column: 2; color: var(--muted); }
+.linkb { background: none; border: none; color: var(--accent-fg); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; padding: 0; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.fld { display: flex; flex-direction: column; gap: 6px; }
+.fld .inp { min-height: 44px; box-sizing: border-box; }
+.fld .err { font-size: 12px; color: var(--danger); }
+.inp[aria-invalid="true"] { border-color: var(--danger); }
+.seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: var(--radius-md); background: var(--chip); }
+.seg button { min-height: 36px; border: none; border-radius: var(--radius-sm); background: none; color: var(--fg); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--card); box-shadow: var(--shadow-1); }
+.alertl { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius-md); font-size: 14px; line-height: 1.45; }
+.alertl.warn { background: color-mix(in srgb, var(--risk-moderate) 18%, var(--card)); }
+.alertl.stop { background: color-mix(in srgb, var(--risk-notravel) 20%, var(--card)); }
+.alertl.info { background: var(--ink-wash); }
+.toast { position: absolute; left: 50%; transform: translateX(-50%); background: var(--fg); color: var(--bg); border-radius: var(--radius-pill); padding: 10px 18px; font-size: 14px; font-weight: 600; box-shadow: var(--shadow-1); display: inline-flex; align-items: center; gap: 8px; z-index: 30; }
+.dlgbg { position: absolute; inset: 0; background: var(--scrim); display: grid; place-items: center; z-index: 40; padding: 16px; box-sizing: border-box; }
+.dlg { background: var(--card); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); padding: 20px; max-height: 100%; overflow-y: auto; box-sizing: border-box; }
+.dlg table { width: 100%; border-collapse: collapse; font-size: 13px; } .dlg th, .dlg td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.dlg h3 { margin: 16px 0 6px; font-size: 15px; } .dlg p, .dlg li { font-size: 13px; line-height: 1.5; }
+.lvl { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; } .lvl i { width: 10px; height: 10px; border-radius: 50%; }
+.sumline { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sumline b { font-size: 16px; } .sumline span { font-size: 13px; color: var(--muted); }
+.drive h2 { margin: 4px 0; font-size: 22px; }
+.ac { display: flex; flex-direction: column; margin-top: 4px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-1); overflow: hidden; }
+.ac button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 12px; border: none; border-bottom: 1px solid var(--line); background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.ac button:last-child { border-bottom: none; } .ac button:hover, .ac button:focus-visible { background: var(--ink-wash); outline: none; }
+.ac .tile { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--chip); color: var(--muted); }
+.ac .tile.red { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
+.ac .tx { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .ac .nm { font-size: 15px; color: var(--muted); } .ac .nm b { color: var(--fg); font-weight: 600; }
+.ac .ad { font-size: 13px; color: var(--muted); } .ac .none { padding: 14px 12px; font-size: 14px; color: var(--muted); }
+.alertl svg { flex-shrink: 0; margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) { .sw .knob, .sw .knob::after { transition: none; } }
+</style>
+</helmet>
+<div class="th {{thCls}}" style="position: relative; width: 100%; height: 844px; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font-family: Inter, system-ui, -apple-system, sans-serif; overflow: hidden;">
+<button class="pvsw" onClick="{{toggleMarkers}}" aria-label="{{markersLabel}}" title="{{markersLabel}}" style="bottom: 184px;"><sc-if value="{{markersOn}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"></rect></svg></sc-if><sc-if value="{{markersOff}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"></rect><path d="M3 3l18 18"></path></svg></sc-if></button>
+<button class="pvsw" onClick="{{toggleTheme}}" aria-label="{{themeLabel}}" title="{{themeLabel}}" style="bottom: 140px;"><sc-if value="{{isDark}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if><sc-if value="{{isLight}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg></sc-if></button>
+<button class="pvsw" data-states="1" onClick="{{ldCycle}}" aria-label="{{ldLabel}}" title="{{ldLabel}}" style="bottom: 96px;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></button>
+<sc-if value="{{ldShow}}" hint-placeholder-val="{{false}}" data-states="1"><div class="ldov" style="top: 72px; bottom: 0;"><sc-if value="{{ldLoad}}" hint-placeholder-val="{{true}}"><div role="status" aria-label="Loading"><div class="ldrow"><span class="sk" style="width: 36px; height: 36px; border-radius: 50%;"></span><span class="ldcol"><span class="sk" style="height: 12px; width: 62%;"></span><span class="sk" style="height: 10px; width: 38%;"></span></span></div><div class="ldrow"><span class="sk" style="width: 36px; height: 36px; border-radius: 50%;"></span><span class="ldcol"><span class="sk" style="height: 12px; width: 62%;"></span><span class="sk" style="height: 10px; width: 38%;"></span></span></div><div class="ldrow"><span class="sk" style="width: 36px; height: 36px; border-radius: 50%;"></span><span class="ldcol"><span class="sk" style="height: 12px; width: 62%;"></span><span class="sk" style="height: 10px; width: 38%;"></span></span></div><div class="ldrow"><span class="sk" style="width: 36px; height: 36px; border-radius: 50%;"></span><span class="ldcol"><span class="sk" style="height: 12px; width: 62%;"></span><span class="sk" style="height: 10px; width: 38%;"></span></span></div><div class="ldrow"><span class="sk" style="width: 36px; height: 36px; border-radius: 50%;"></span><span class="ldcol"><span class="sk" style="height: 12px; width: 62%;"></span><span class="sk" style="height: 10px; width: 38%;"></span></span></div></div></sc-if><sc-if value="{{ldFail}}" hint-placeholder-val="{{false}}"><div class="ldfail" role="alert"><b>Couldn’t load this page.</b><span>Check your connection, then try again.</span><button class="secbtn" onClick="{{ldRetry}}">Try again</button></div></sc-if></div></sc-if>
+<button class="pvsw" onClick="{{pvCycle}}" aria-label="{{pvLabel}}" title="{{pvLabel}}" style="bottom: 228px;"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+<div class="mapbox" role="img" aria-label="Map of the three truck routes from Chicago to Denver, coloured by weather risk">
+<svg viewBox="0 0 1280 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect x="0" y="0" width="1280" height="844" style="fill: var(--map-land);"></rect>
+<path d="M560,60 L560,800" style="fill: none; stroke: var(--map-road); stroke-width: 2; opacity: .6;"></path>
+<path d="M940,60 L930,800" style="fill: none; stroke: var(--map-road); stroke-width: 2; opacity: .6;"></path>
+<path d="M860,215 L890,365 L950,525" style="fill: none; stroke: var(--map-road); stroke-width: 2; opacity: .6;"></path>
+<path d="M440,600 L870,540" style="fill: none; stroke: var(--map-road); stroke-width: 2; opacity: .6;"></path>
+<path d="M440,170 L860,215" style="fill: none; stroke: var(--map-road); stroke-width: 2; opacity: .6;"></path>
+<path d="M1170,320 L1280,300" style="fill: none; stroke: var(--map-road); stroke-width: 2; opacity: .6;"></path>
+<path d="M1170,320 L1240,700" style="fill: none; stroke: var(--map-road); stroke-width: 2; opacity: .6;"></path>
+<path d="M1185,150 L1235,175 L1245,260 L1215,300 L1192,255 Z" style="fill: var(--map-water);"></path>
+</svg>
+<sc-for list="{{blobs}}" as="b" hint-placeholder-count="0"><span class="blob" style="left: {{b.x}}px; top: {{b.y}}px; width: {{b.s}}px; height: {{b.s}}px; {{b.st}}"></span></sc-for>
+<svg viewBox="0 0 1280 844" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<sc-for list="{{halos}}" as="h" hint-placeholder-count="12"><path d="{{h.d}}" style="fill: none; stroke: var(--route-halo); stroke-width: {{h.w}}; stroke-linecap: round;"></path></sc-for>
+<sc-for list="{{lines}}" as="l" hint-placeholder-count="12"><path d="{{l.d}}" style="fill: none; stroke: {{l.c}}; stroke-width: {{l.w}}; opacity: {{l.o}}; stroke-linecap: round;"></path></sc-for>
+</svg>
+<sc-for list="{{cities}}" as="c" hint-placeholder-count="7"><span class="city {{c.cls}}" style="{{c.st}}"><i></i>{{c.name}}</span></sc-for>
+<sc-if value="{{showTruck}}" hint-placeholder-val="{{false}}"><span class="truck" style="{{truckSt}}" title="Your truck at {{hourLabel}}"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></svg></span></sc-if>
+<sc-if value="{{vDrive}}" hint-placeholder-val="{{false}}"><span class="you" style="{{youSt}}" title="You are here"></span></sc-if>
+</div>
+<sc-if value="{{showBubbles}}" hint-placeholder-val="{{true}}"><div data-part="6"><sc-for list="{{bubbles}}" as="b" hint-placeholder-count="3"><button class="bub" style="left: {{b.x}}px; top: {{b.y}}px;" aria-pressed="{{b.pressed}}" aria-label="{{b.label}}" onClick="{{b.pick}}"><b>{{b.t}}</b><sc-if value="{{b.hasTag}}" hint-placeholder-val="{{true}}"><span class="tagw">{{b.tag}}</span></sc-if><small style="{{b.trs}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5v5Z"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/></svg>{{b.trw}}</small></button></sc-for></div></sc-if>
+<div style="position: absolute; left: 16px; top: 16px; bottom: 16px; width: 400px; display: flex; flex-direction: column; gap: 12px; z-index: 5;">
+<div class="card2" style="padding: 8px 8px 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px;"><b style="font-size: 18px;">Spotter Routes</b><div style="display: flex; align-items: center; gap: 8px;"><button class="linkb" onClick="{{openRules}}">How risk is scored</button>
+<button class="mapbtn" style="box-shadow: none;" aria-label="{{themeLabel}}" onClick="{{toggleTheme}}"><sc-if value="{{isDark}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></sc-if><sc-if value="{{isLight}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg></sc-if></button></div></div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-bottom: 4px;"><sc-if value="{{vFormish}}" hint-placeholder-val="{{true}}"><div class="card2" data-part="5" role="form" aria-label="Plan a trip" style="display: flex; flex-direction: column; gap: 12px;">
+<b style="font-size: 18px;">Plan a trip</b>
+<sc-if value="{{vEmpty}}" hint-placeholder-val="{{true}}"><span class="hintx">Plan a trip to compare routes.</span></sc-if>
+<label class="fld"><span class="lbl">From</span><input class="inp" value="{{fFrom}}" onInput="{{onFrom}}" onChange="{{onFrom}}" autocomplete="off" placeholder="City or address in the US"><sc-if value="{{acFrom}}" hint-placeholder-val="{{false}}"><div class="ac" role="listbox" aria-label="Suggested places"><sc-for list="{{sugg}}" as="s" hint-placeholder-count="4"><button role="option" aria-selected="false" onClick="{{s.pick}}"><span class="{{s.tileCls}}"><sc-if value="{{s.isCity}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13M14 10h2M14 14h2M7 12h1M7 16h1"/></svg></sc-if><sc-if value="{{s.isPlace}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg></sc-if></span><span class="tx"><span class="nm"><b>{{s.hit}}</b>{{s.rest}}</span><span class="ad">{{s.addr}}</span></span></button></sc-for><sc-if value="{{noSugg}}" hint-placeholder-val="{{false}}"><span class="none">No places found in the US. Check the spelling.</span></sc-if></div></sc-if></label>
+<label class="fld"><span class="lbl">To</span><input class="inp" value="{{fTo}}" onInput="{{onTo}}" onChange="{{onTo}}" autocomplete="off" placeholder="City or address in the US" aria-invalid="{{toInvalid}}"><sc-if value="{{acTo}}" hint-placeholder-val="{{false}}"><div class="ac" role="listbox" aria-label="Suggested places"><sc-for list="{{sugg}}" as="s" hint-placeholder-count="4"><button role="option" aria-selected="false" onClick="{{s.pick}}"><span class="{{s.tileCls}}"><sc-if value="{{s.isCity}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V9l5-3v15M10 21V4l9 4v13M14 10h2M14 14h2M7 12h1M7 16h1"/></svg></sc-if><sc-if value="{{s.isPlace}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg></sc-if></span><span class="tx"><span class="nm"><b>{{s.hit}}</b>{{s.rest}}</span><span class="ad">{{s.addr}}</span></span></button></sc-for><sc-if value="{{noSugg}}" hint-placeholder-val="{{false}}"><span class="none">No places found in the US. Check the spelling.</span></sc-if></div></sc-if><sc-if value="{{errTo}}" hint-placeholder-val="{{false}}"><span class="err" role="alert">Pick a destination from the list.</span></sc-if></label>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;">
+<label class="fld"><span class="lbl">Leave on</span><input class="inp" type="date" value="{{fDate}}" onInput="{{onDate}}" onChange="{{onDate}}"></label>
+<label class="fld"><span class="lbl">At (Chicago time)</span><input class="inp" type="time" value="{{fTime}}" onInput="{{onTime}}" onChange="{{onTime}}"></label>
+</div>
+<label class="fld"><span class="lbl">Load weight (lb)</span><input class="inp" inputmode="numeric" value="{{fLoad}}" onInput="{{onLoad}}" onChange="{{onLoad}}"></label>
+<div class="fld"><span class="lbl" id="spc">Checkpoint every</span><div class="seg" role="group" aria-labelledby="spc"><sc-for list="{{seg}}" as="s" hint-placeholder-count="3"><button aria-pressed="{{s.pressed}}" onClick="{{s.pick}}">{{s.n}}</button></sc-for></div></div>
+<button class="sw" role="switch" aria-checked="{{hosChk}}" onClick="{{toggleHos}}"><span>Include driver breaks (HOS)</span><span class="knob"></span></button>
+<sc-if value="{{vError}}" hint-placeholder-val="{{false}}"><div class="alertl warn" role="alert"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg><span style="flex: 1;"><b>Weather service is busy</b><br>Try again in a minute.</span><button class="pill" onClick="{{retry}}">Retry</button></div></sc-if>
+<button class="pill main" onClick="{{plan}}" disabled="{{planBusy}}" aria-busy="{{planBusy}}">{{planLabel}}</button>
+<sc-if value="{{vLoading}}" hint-placeholder-val="{{false}}"><div role="status" style="display: flex; flex-direction: column; gap: 8px;"><span class="hintx">{{stepMsg}}</span><span class="sk" style="height: 96px; border-radius: var(--radius-lg);"></span><span class="sk" style="height: 64px; border-radius: var(--radius-lg);"></span></div></sc-if>
+</div></sc-if>
+<sc-if value="{{hasPlan}}" hint-placeholder-val="{{false}}"><div style="display: flex; flex-direction: column; gap: 12px;">
+<sc-if value="{{notDrive}}" hint-placeholder-val="{{true}}"><div class="card2" style="padding: 12px 16px;"><div class="sumline"><div style="display: flex; flex-direction: column; gap: 2px;"><b>Chicago → Denver</b><span>Leave Fri 12 Dec 08:00 · 38,000 lb</span></div>
+<sc-if value="{{notShared}}" hint-placeholder-val="{{true}}"><button class="pill" onClick="{{edit}}">Edit</button></sc-if>
+<sc-if value="{{vShared}}" hint-placeholder-val="{{false}}"><button class="pill" onClick="{{planNew}}">Plan a new trip</button></sc-if></div>
+<sc-if value="{{vShared}}" hint-placeholder-val="{{false}}"><span class="hintx" style="display: block; margin-top: 6px;">Shared trip · planned Thu 11 Dec with the forecast from 07:00.</span></sc-if></div></sc-if>
+<sc-if value="{{vDrive}}" hint-placeholder-val="{{false}}"><div class="card2 drive" data-part="9" role="region" aria-label="Driving">
+<span class="eyebrow"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></svg>Driving Route B, via I-70 W</span>
+<h2>412 mi left · arrive Sat 00:22</h2>
+<span class="hintx">Arrival updates from where you are now.</span>
+<div class="alertl warn" role="status" style="margin-top: 12px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg><span><b>Strong winds in 40 miles.</b> Stop at the next rest area.</span></div>
+<div class="acts2"><button class="pill" onClick="{{endDrive}}">End</button></div></div></sc-if>
+<sc-if value="{{notCompare}}" hint-placeholder-val="{{true}}"><sc-if value="{{notDrive}}" hint-placeholder-val="{{true}}"><div class="card2 ans" data-part="2">
+<sc-if value="{{vShared}}" hint-placeholder-val="{{false}}"><div class="alertl info" style="margin-bottom: 12px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg><span>Forecast is from Thu 11 Dec 07:00; plan again for current weather.</span></div></sc-if>
+<sc-if value="{{vNoTravel}}" hint-placeholder-val="{{false}}"><div class="alertl stop" role="alert" style="margin-bottom: 12px;"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20L12 3Z"/><path d="M12 10v4M12 17h.01"/></svg><span><b>Every route has a No Travel stretch for 38,000 lb.</b> Route B is the least risky. Consider a later departure.</span></div></sc-if>
+<span class="eyebrow"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/></svg>Recommended</span>
+<h2>{{recName}}</h2>
+<p>{{recLine}}</p>
+<div class="facts"><span class="fact ok"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Safe for your load</span><span class="fact">2 h 35 min longer than A</span><span class="fact">Has tolls</span></div>
+<sc-if value="{{vNoTravel}}" hint-placeholder-val="{{false}}"><div class="alertl info" style="margin-top: 12px;"><span style="flex: 1;">Leave 6 h later (Sat 02:00): avoids 160 No Travel miles.</span><button class="pill" onClick="{{later}}">Use Sat 02:00</button></div></sc-if>
+<div class="acts2" data-part="3">
+<sc-if value="{{notShared}}" hint-placeholder-val="{{true}}"><button class="pill main" onClick="{{start}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 18-8-8 18-2-8-8-2Z"/></svg>Start</button></sc-if>
+<button class="pill" onClick="{{openCompare}}">Compare routes</button>
+<button class="pill" data-part="8" onClick="{{share}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>Share</button>
+</div></div></sc-if></sc-if>
+<sc-if value="{{compare}}" hint-placeholder-val="{{false}}"><div data-part="4" role="region" aria-label="Compare routes" style="display: flex; flex-direction: column; gap: 10px;">
+<div class="sumline"><button class="pill" onClick="{{closeCompare}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>Back</button><span>3 truck routes · tap one to show it</span></div>
+<sc-for list="{{cards}}" as="r" hint-placeholder-count="3"><div class="rc" role="group" aria-label="{{r.name}}" style="cursor: default;" data-sel="{{r.pressed}}">
+<button class="rc" style="border: none; padding: 0; box-shadow: none;" onClick="{{r.pick}}" aria-pressed="{{r.pressed}}">
+<div class="top"><b>{{r.time}}</b><span class="sub">{{r.mi}} · arrive {{r.arrive}}</span></div>
+<div style="display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; align-items: center;"><span class="sub">{{r.name}}, {{r.via}} · Has tolls</span><sc-if value="{{r.hasTag}}" hint-placeholder-val="{{true}}"><span class="badge">{{r.tag}}</span></sc-if><sc-if value="{{r.rec}}" hint-placeholder-val="{{false}}"><span class="badge">Recommended</span></sc-if></div>
+<div class="strip" aria-hidden="true"><sc-for list="{{r.strip}}" as="s" hint-placeholder-count="3"><span style="{{s.st}}"></span></sc-for></div>
+<p>{{r.line}}</p>
+<div class="facts"><span class="{{r.loadCls}}">{{r.load}}</span><span class="fact">{{r.probs}}</span><span class="fact" style="{{r.trs}}"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5v5Z"/><circle cx="8" cy="17" r="1.5"/><circle cx="16" cy="17" r="1.5"/></svg><span style="color: var(--fg);">{{r.traffic}}</span></span></div>
+</button>
+<button class="linkb" aria-expanded="{{r.expanded}}" onClick="{{r.toggleCp}}">{{r.cpLabel}}</button>
+<sc-if value="{{r.open}}" hint-placeholder-val="{{false}}"><div><sc-for list="{{r.cps}}" as="c" hint-placeholder-count="4"><div class="cp"><b>{{c.eta}}</b><span class="lv"><i style="{{c.dot}}"></i>{{c.lv}} · {{c.mi}}</span><span class="why">{{c.wx}} — {{c.why}}</span></div></sc-for></div></sc-if>
+</div></sc-for></div></sc-if>
+</div></sc-if></div>
+</div>
+<div style="position: absolute; right: 16px; top: 16px; display: flex; gap: 12px; align-items: flex-start; z-index: 6; flex-direction: row-reverse;"><button class="mapbtn" data-part="1" aria-label="Map layers" aria-expanded="{{layersExp}}" onClick="{{toggleLayers}}"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg></button><div style="width: 320px;"><sc-if value="{{layers}}" hint-placeholder-val="{{false}}"><div class="lyr" data-part="7" role="region" aria-label="Map layers">
+<b style="font-size: 16px;">Map layers</b>
+<button class="sw" role="switch" aria-checked="{{heatChk}}" onClick="{{toggleHeat}}"><span>Weather over time (0–48 h)</span><span class="knob"></span></button>
+<button class="sw" role="switch" aria-checked="{{trafficChk}}" onClick="{{toggleTraffic}}"><span>Colour lines by traffic</span><span class="knob"></span></button>
+<sc-if value="{{riskLegend}}" hint-placeholder-val="{{true}}"><div class="legend" aria-label="Weather risk colours"><span><i style="background: var(--risk-low);"></i>Low</span><span><i style="background: var(--risk-moderate);"></i>Moderate</span><span><i style="background: var(--risk-high);"></i>High</span><span><i style="background: var(--risk-severe);"></i>Severe</span><span><i style="background: var(--risk-notravel);"></i>No Travel</span></div></sc-if>
+<sc-if value="{{trafficLegend}}" hint-placeholder-val="{{false}}"><div class="legend" aria-label="Traffic colours"><span><i style="background: var(--traffic-free);"></i>Light traffic</span><span><i style="background: var(--traffic-slow);"></i>Slow</span><span><i style="background: var(--traffic-heavy);"></i>Heavy</span></div></sc-if>
+<sc-if value="{{noPlan}}" hint-placeholder-val="{{false}}"><span class="hintx">Plan a trip to see weather over time.</span></sc-if>
+</div></sc-if></div></div>
+<div style="position: absolute; left: 440px; right: 72px; bottom: 16px; z-index: 6;"><sc-if value="{{showSlider}}" hint-placeholder-val="{{false}}"><div class="slider" role="group" aria-label="Weather over time">
+<button class="mapbtn" style="box-shadow: none;" aria-label="{{playLabel}}" onClick="{{play}}"><sc-if value="{{notPlaying}}" hint-placeholder-val="{{true}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8L7 4Z"/></svg></sc-if><sc-if value="{{playing}}" hint-placeholder-val="{{false}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg></sc-if></button>
+<input type="range" min="0" max="48" step="1" value="{{hour}}" onInput="{{onHour}}" onChange="{{onHour}}" aria-label="Hours after departure" aria-valuetext="{{hourLabel}}">
+<b>{{hourLabel}}</b></div></sc-if></div>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status" style="bottom: 88px;"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>{{toast}}</div></sc-if>
+<sc-if value="{{rules}}" hint-placeholder-val="{{false}}"><div class="dlgbg"><div class="dlg" data-part="10" role="dialog" aria-modal="true" aria-label="How risk is scored" style="width: 560px;">
+<div class="sumline"><b style="font-size: 20px;">How risk is scored</b><button class="mapbtn" style="box-shadow: none;" aria-label="Close" onClick="{{closeRules}}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<p>Each checkpoint uses the forecast for the hour the truck gets there.</p>
+<table><thead><tr><th>Level</th><th>Wind gusts</th><th>Rain</th><th>Snow</th></tr></thead><tbody>
+<tr><td><span class="lvl"><i style="background: var(--risk-low);"></i>Low</span></td><td>under 25 mph</td><td>under 0.10 in/h</td><td>under 0.5 in/h</td></tr>
+<tr><td><span class="lvl"><i style="background: var(--risk-moderate);"></i>Moderate</span></td><td>25–34 mph</td><td>0.10–0.25 in/h</td><td>0.5–1.0 in/h</td></tr>
+<tr><td><span class="lvl"><i style="background: var(--risk-high);"></i>High</span></td><td>35–44 mph</td><td>0.25–0.50 in/h</td><td>1.0–2.0 in/h</td></tr>
+<tr><td><span class="lvl"><i style="background: var(--risk-severe);"></i>Severe</span></td><td>45–54 mph</td><td>0.50–1.00 in/h</td><td>2.0–3.0 in/h</td></tr>
+<tr><td><span class="lvl"><i style="background: var(--risk-notravel);"></i>No Travel</span></td><td>55 mph or more</td><td>over 1.00 in/h</td><td>over 3.0 in/h</td></tr>
+</tbody></table>
+<h3>Load weight</h3><ul style="margin: 0; padding-left: 18px;"><li>Gusts 55 mph or more: No Travel for any load.</li><li>Gusts 45–54 mph and over 30,000 lb: No Travel.</li><li>Gusts 35–44 mph and over 40,000 lb: Severe.</li></ul>
+<p>The worst of wind, rain and snow sets the level; the load rules can only raise it.</p>
+<h3>Which route is recommended</h3><p>Fewest No Travel miles, then fewest Severe miles, then fewest High miles, then lowest average risk, then shortest time.</p>
+</div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"showNew":{"editor":"boolean","default":true},"$preview":{"width":1280,"height":844}}'>
+class Component extends DCLogic {
+  _theme() { return (this.state && this.state.theme) || 'dark'; }
+  componentDidMount() {
+    /* reveal:start — what a tap opens, expands or adds scrolls into view (New/Add also focuses its first field). */
+    this._rvSig = () => { const m = new Map(); document.querySelectorAll('[aria-expanded="true"], [aria-current="true"], .edh, h1, h2, h3, h4, [role="dialog"], [role="alert"]').forEach((e) => { if (e.closest('.flash')) return; const k = e.tagName + '|' + e.className + '|' + (e.getAttribute('aria-label') || '') + '|' + (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80); m.set(k, (m.get(k) || 0) + 1); }); return m; };
+    this._rvKey = (e) => e.tagName + '|' + e.className + '|' + (e.getAttribute('aria-label') || '') + '|' + (e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    this._rvBox = (e) => { for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) { const o = getComputedStyle(p).overflowY; if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight + 2) return p; } return null; };
+    this._rvFixed = (e) => { for (let p = e; p && p !== document.body; p = p.parentElement) if (getComputedStyle(p).position === 'fixed') return true; return false; };
+    this._rvClick = (ev) => {
+      const b = ev.target && ev.target.closest ? ev.target.closest('button, a, [role="button"]') : null; if (!b) return;
+      const bKey = this._rvKey(b), before = this._rvSig(), isNew = /^\s*(new|add)\b/i.test(b.textContent || '') || /^(new|add)\b/i.test(b.getAttribute('aria-label') || '');
+      setTimeout(() => { try {
+        const seen = new Map(), cand = [];
+        document.querySelectorAll('[aria-expanded="true"], [aria-current="true"], .edh, h1, h2, h3, h4, [role="dialog"], [role="alert"]').forEach((e) => { if (e.closest('.flash')) return; const k = this._rvKey(e), n = (seen.get(k) || 0) + 1; seen.set(k, n); if (n > (before.get(k) || 0)) cand.push(e); });
+        const ok = cand.filter((e) => e.getBoundingClientRect().height > 0 && !this._rvFixed(e)), bc = ok.find((e) => this._rvKey(e) === bKey);
+        let t = ok.find((e) => this._rvKey(e) !== bKey) || bc; if (!t) return;
+        if (bc && t !== bc) { const d = t.getBoundingClientRect().top - bc.getBoundingClientRect().top; if (d >= 0 && d < 240) t = bc; } /* keep the tapped row in view above what it opened */
+        const box = this._rvBox(t);
+        if (box) {
+          const br = box.getBoundingClientRect(); let top = br.top;
+          box.querySelectorAll('*').forEach((s) => { if (getComputedStyle(s).position !== 'sticky') return; const r = s.getBoundingClientRect(); if (r.height && r.top <= br.top + 2 && r.bottom > top) top = r.bottom; });
+          const r = t.getBoundingClientRect(), roomBelow = br.bottom - r.top;
+          if (r.top < top + 4 || roomBelow < Math.min(260, br.height * 0.45)) box.scrollTo({ top: box.scrollTop + (r.top - top) - 8, behavior: (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth' });
+        }
+        if (isNew) { const c = t.closest('.card, .cedit, .mnedp, .lane, [role="dialog"], form') || t.parentElement; const f = c && [...c.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]):not([type="search"]), textarea')].find((x) => x.getBoundingClientRect().height > 0); if (f) f.focus({ preventScroll: true }); }
+      } catch (e) {} }, 140);
+    };
+    try { document.addEventListener('click', this._rvClick, true); } catch (e) {}
+    /* reveal:end */
+    this._sync = (v) => { if ((v === 'light' || v === 'dark') && v !== this._theme()) this.setState({ theme: v }); };
+    try { this._sync(window.localStorage.getItem('canvasPreviewTheme')); } catch (e) {}
+    this._onStore = (e) => { if (e && e.key === 'canvasPreviewTheme') this._sync(e.newValue); };
+    try { window.addEventListener('storage', this._onStore); } catch (e) {}
+    try { this._bc = new BroadcastChannel('canvas-preview-theme'); this._bc.onmessage = (e) => this._sync(e.data); } catch (e) {}
+    this._syncM = (v) => { if ((v === 'on' || v === 'off') && v !== ((this.state && this.state.markers) || 'on')) this.setState({ markers: v }); };
+    try { this._syncM(window.localStorage.getItem('canvasPreviewMarkers')); } catch (e) {}
+    this._onStoreM = (e) => { if (e && e.key === 'canvasPreviewMarkers') this._syncM(e.newValue); };
+    try { window.addEventListener('storage', this._onStoreM); } catch (e) {}
+    try { this._bcM = new BroadcastChannel('canvas-preview-markers'); this._bcM.onmessage = (e) => this._syncM(e.data); } catch (e) {}
+  }
+  componentWillUnmount() {
+    try { document.removeEventListener('click', this._rvClick, true); } catch (e) {} /* reveal:unmount */
+    try { window.removeEventListener('storage', this._onStore); } catch (e) {}
+    try { if (this._bc) this._bc.close(); } catch (e) {}
+    try { window.removeEventListener('storage', this._onStoreM); if (this._bcM) this._bcM.close(); } catch (e) {}
+  }
+  _ldVals() { /* states:js : preview this board's loading and couldn't-load views */
+    const m = (this.state && this.state.ldMode) || '', next = m === '' ? 'load' : m === 'load' ? 'fail' : '';
+    return {
+      ldShow: !!m, ldLoad: m === 'load', ldFail: m === 'fail',
+      ldLabel: m === '' ? 'Preview loading (this board)' : m === 'load' ? 'Preview couldn’t load (this board)' : 'Show the content again (this board)',
+      ldCycle: () => { clearTimeout(this._ldT); this.setState({ ldMode: next }); },
+      ldRetry: () => { this.setState({ ldMode: 'load' }); clearTimeout(this._ldT); this._ldT = setTimeout(() => this.setState({ ldMode: '' }), 1500); }
+    };
+  } /* states:js-end */
+  _themeVals() {
+    const t = this._theme(), next = t === 'light' ? 'dark' : 'light';
+    const mOn = ((this.state && this.state.markers) || 'on') !== 'off', mNext = mOn ? 'off' : 'on';
+    return { ...this._ldVals(),
+      markersLabel: mOn ? 'Hide orange change markers (all boards)' : 'Show orange change markers (all boards)', markersOn: mOn, markersOff: !mOn,
+      toggleMarkers: () => {
+        try { window.localStorage.setItem('canvasPreviewMarkers', mNext); } catch (e) {}
+        try { if (this._bcM) this._bcM.postMessage(mNext); } catch (e) {}
+        this.setState({ markers: mNext });
+      },
+      thCls: t === 'light' ? 'lt' : '', isLight: t === 'light', isDark: t !== 'light',
+      themeLabel: 'Preview in ' + next + ' mode (all boards)',
+      toggleTheme: () => {
+        try { window.localStorage.setItem('canvasPreviewTheme', next); } catch (e) {}
+        try { if (this._bc) this._bc.postMessage(next); } catch (e) {}
+        this.setState({ theme: next });
+      }
+    };
+  }
+
+  renderVals() { return Object.assign(this._rv(), this._themeVals()); }
+
+  _rv() {
+    const st = this.state || {};
+    const G = {"routes": {"A": {"pts": [[1170, 320], [890, 365], [730, 400], [640, 415], [560, 450]], "lv": ["low", "low", "notravel", "low"]}, "B": {"pts": [[1170, 320], [950, 525], [870, 540], [800, 538], [690, 515], [560, 450]], "lv": ["low", "low", "moderate", "low", "low"]}, "C": {"pts": [[1170, 320], [860, 215], [760, 230], [700, 290], [600, 400], [560, 450]], "lv": ["low", "low", "high", "low", "low"]}}, "cities": [{"name": "Denver", "x": 560, "y": 450, "side": "l"}, {"name": "North Platte", "x": 730, "y": 400, "side": "t"}, {"name": "Omaha", "x": 890, "y": 365, "side": "t"}, {"name": "Chicago", "x": 1170, "y": 320, "side": "r"}, {"name": "Kansas City", "x": 950, "y": 525, "side": "r"}, {"name": "Topeka", "x": 870, "y": 540, "side": "b"}, {"name": "Sioux Falls", "x": 860, "y": 215, "side": "t"}]};
+    const PHONE = false;
+    const view = st.view || 'empty';                 /* empty | loading | results | error | notravel | shared | drive */
+    const sel = st.sel || 'B', hour = st.hour == null ? 8 : st.hour;
+    const R = {
+      A: { name: 'Route A', via: 'via I-80 W', time: '13 h 47 min', short: '13 h 47', mi: '1,006 mi', tag: 'Fastest', hrs: 13.8,
+           line: 'Clear to Omaha, severe gusts for 160 mi past North Platte, then clear to Denver.', probs: '1 crash · 3 road works',
+           load: 'Too windy for 38,000 lb on 160 mi', loadOk: false, traffic: 'No traffic delay', tr: 'free', arrive: 'Fri 21:47',
+           strip: [['low', 52], ['notravel', 16], ['low', 32]] },
+      B: { name: 'Route B', via: 'via I-70 W', time: '16 h 22 min', short: '16 h 22', mi: '1,166 mi', tag: 'Safest', hrs: 16.4,
+           line: 'Clear all the way. Moderate rain near Topeka around 14:00.', probs: '5 road works',
+           load: 'Safe for 38,000 lb', loadOk: true, traffic: 'No traffic delay', tr: 'free', arrive: 'Sat 00:22',
+           strip: [['low', 36], ['moderate', 9], ['low', 55]] },
+      C: { name: 'Route C', via: 'via I-90 W', time: '19 h 14 min', short: '19 h 14', mi: '1,338 mi', tag: '', hrs: 19.2,
+           line: 'Clear to Sioux Falls, high winds for 70 mi around 19:00, then clear.', probs: '2 slow-downs · 1 road work',
+           load: 'Safe for 38,000 lb', loadOk: true, traffic: '+4 min slow', tr: 'slow', arrive: 'Sat 03:14',
+           strip: [['low', 40], ['high', 6], ['low', 54]] }
+    };
+    const CPS = {
+      A: [['Mile 0', '08:00', 'low', 'Gusts 12 mph · dry', 'Calm start in Chicago'], ['Mile 475', '14:40', 'low', 'Gusts 21 mph · dry', 'Omaha, light wind'],
+          ['Mile 750', '18:30', 'notravel', 'Gusts 47 mph · dry', 'Gusts 47 mph + 38,000 lb → No Travel'], ['Mile 1,006', '21:47', 'low', 'Gusts 18 mph · dry', 'Denver, clear']],
+      B: [['Mile 0', '08:00', 'low', 'Gusts 12 mph · dry', 'Calm start in Chicago'], ['Mile 500', '14:10', 'moderate', 'Gusts 24 mph · rain 0.2 in/h', 'Rain 0.2 in/h → Moderate'],
+          ['Mile 820', '18:40', 'low', 'Gusts 19 mph · dry', 'Clear on the plains'], ['Mile 1,166', '00:22', 'low', 'Gusts 15 mph · dry', 'Denver, clear']],
+      C: [['Mile 0', '08:00', 'low', 'Gusts 12 mph · dry', 'Calm start in Chicago'], ['Mile 560', '19:05', 'high', 'Gusts 38 mph · dry', 'Gusts 38 mph → High'],
+          ['Mile 980', '23:30', 'low', 'Gusts 16 mph · dry', 'Clear'], ['Mile 1,338', '03:14', 'low', 'Gusts 14 mph · dry', 'Denver, clear']]
+    };
+    const LV = { low: 'Low', moderate: 'Moderate', high: 'High', severe: 'Severe', notravel: 'No Travel' };
+    const TRC = { free: 'var(--traffic-free)', slow: 'var(--traffic-slow)', heavy: 'var(--traffic-heavy)' };
+    const has = view === 'results' || view === 'notravel' || view === 'shared' || view === 'drive';
+    const go = (patch) => this.setState(patch);
+    /* route lines: one path per leg, coloured by weather risk (or traffic when the Traffic view is on) */
+    const lines = [], halos = [];
+    const showLines = view !== 'empty' && view !== 'loading' && view !== 'error';
+    const order = ['A', 'C', 'B'].filter((k) => k !== sel).concat([sel]);
+    (showLines ? order : []).forEach((k) => {
+      const g = G.routes[k], on = k === sel;
+      for (let i = 0; i < g.pts.length - 1; i++) {
+        const a = g.pts[i], b = g.pts[i + 1], d = 'M' + a[0] + ',' + a[1] + ' L' + b[0] + ',' + b[1];
+        const c = st.trafficLines ? TRC[k === 'C' && i === 1 ? 'slow' : 'free'] : 'var(--risk-' + g.lv[i] + ')';
+        halos.push({ d, w: on ? 11 : 7 });
+        lines.push({ d, c, w: on ? 7 : 4, o: on ? 1 : 0.55 });
+      }
+    });
+    const lerp = (p, f) => { /* point at fraction f along a polyline */
+      const seg = []; let tot = 0;
+      for (let i = 0; i < p.length - 1; i++) { const l = Math.hypot(p[i + 1][0] - p[i][0], p[i + 1][1] - p[i][1]); seg.push(l); tot += l; }
+      let t = Math.max(0, Math.min(1, f)) * tot;
+      for (let i = 0; i < seg.length; i++) { if (t <= seg[i]) { const r = seg[i] ? t / seg[i] : 0; return [p[i][0] + (p[i + 1][0] - p[i][0]) * r, p[i][1] + (p[i + 1][1] - p[i][1]) * r]; } t -= seg[i]; }
+      return p[p.length - 1];
+    };
+    const tp = lerp(G.routes[sel].pts, hour / R[sel].hrs);
+    const yp = lerp(G.routes[sel].pts, 0.62);
+    const np = G.cities.find((c) => c.name === 'North Platte'), tk = G.cities.find((c) => c.name === 'Topeka');
+    const sz = PHONE ? 120 : 260;
+    const windI = Math.max(0, 1 - Math.abs(hour - 10) / 12), rainI = Math.max(0, 1 - Math.abs(hour - 6) / 6);
+    const blobs = st.heat && has ? [
+      { x: np.x - (PHONE ? 10 : 30) + hour * (PHONE ? 1.2 : 3), y: np.y, s: sz, st: 'background: var(--heat-wind); opacity: ' + (0.12 + 0.28 * windI).toFixed(2) },
+      { x: tk.x + hour * (PHONE ? 0.6 : 2), y: tk.y, s: sz * 0.7, st: 'background: var(--heat-rain); opacity: ' + (0.08 + 0.3 * rainI).toFixed(2) }
+    ] : [];
+    const days = ['Fri', 'Sat', 'Sun'], h24 = 8 + hour, day = days[Math.floor(h24 / 24)] || 'Sun';
+    const hourLabel = day + ' ' + String(h24 % 24).padStart(2, '0') + ':00 (+' + hour + ' h)';
+    /* bubbles sit on each route's own stretch */
+    const bubAt = PHONE ? { A: 0.1, B: 0.42, C: 0.5 } : { A: 0.18, B: 0.3, C: 0.62 };
+    const bubbles = ['A', 'B', 'C'].map((k) => {
+      const p = lerp(G.routes[k].pts, bubAt[k]);
+      return { id: k, x: Math.round(p[0]), y: Math.round(p[1] - 10), t: R[k].short, tag: R[k].tag, hasTag: !!R[k].tag,
+        pressed: k === sel ? 'true' : 'false', trw: PHONE ? (R[k].tr === 'free' ? 'No delay' : '+4 min') : R[k].traffic, trs: 'color: ' + (k === sel ? 'var(--on-accent)' : TRC[R[k].tr]),
+        label: R[k].name + ', ' + R[k].time + (R[k].tag ? ', ' + R[k].tag : '') + ', ' + R[k].traffic,
+        pick: () => go({ sel: k, openCp: null }) };
+    });
+    const cards = ['A', 'B', 'C'].map((k) => ({
+      id: k, ...R[k], pressed: k === sel ? 'true' : 'false', rec: k === 'B', hasTag: !!R[k].tag,
+      loadCls: R[k].loadOk ? 'fact ok' : 'fact bad', trs: 'color: ' + TRC[R[k].tr],
+      strip: R[k].strip.map((s) => ({ st: 'flex: ' + s[1] + ' 1 0; background: var(--risk-' + s[0] + ')' })),
+      open: st.openCp === k, closed: st.openCp !== k, cpLabel: st.openCp === k ? 'Hide checkpoints' : 'Show 4 checkpoints',
+      expanded: st.openCp === k ? 'true' : 'false',
+      cps: CPS[k].map((c) => ({ mi: c[0], eta: c[1], lv: LV[c[2]], dot: 'background: var(--risk-' + c[2] + ')', wx: c[3], why: c[4] })),
+      pick: () => go({ sel: k }),
+      toggleCp: () => go({ sel: k, openCp: st.openCp === k ? null : k })
+    }));
+    const rec = R.B;
+    const f = st.form || { from: 'Chicago, IL', to: 'Denver, CO', date: '2026-12-12', time: '08:00', load: '38000', step: 25, hos: true };
+    const setF = (key) => (e) => go({ form: { ...f, [key]: e && e.target ? e.target.value : '' }, errTo: false, acField: key === 'from' || key === 'to' ? key : null });
+    const PLACES = [
+      ['Denver', ', CO', 'Colorado, United States', 1], ['Denver International Airport', '', '8500 Peña Blvd, Denver, CO', 0],
+      ['Denver Union Station', '', '1701 Wynkoop St, Denver, CO', 0], ['Denver City', ', TX', 'Texas, United States', 1],
+      ['Chicago', ', IL', 'Illinois, United States', 1], ['Chicago O’Hare International Airport', '', '10000 W O’Hare Ave, Chicago, IL', 0],
+      ['Chicago Heights', ', IL', 'Illinois, United States', 1], ['Chicago Ridge', ', IL', 'Illinois, United States', 1],
+      ['Omaha', ', NE', 'Nebraska, United States', 1], ['Kansas City', ', MO', 'Missouri, United States', 1]];
+    const acKey = st.acField, q = String(acKey ? f[acKey] || '' : '').trim(), ql = q.toLowerCase();
+    const matches = q.length >= 3 ? PLACES.filter((p) => p[0].toLowerCase().startsWith(ql)).slice(0, 5) : [];
+    const sugg = matches.map((p) => ({ hit: p[0].slice(0, q.length), rest: p[0].slice(q.length) + p[1], addr: p[2],
+      isCity: !!p[3], isPlace: !p[3], tileCls: p[3] ? 'tile' : 'tile red',
+      pick: () => go({ form: { ...f, [acKey]: p[0] + p[1] }, acField: null, errTo: false }) }));
+    const plan = () => {
+      if (!String(f.to || '').trim()) { go({ errTo: true }); return; }
+      clearTimeout(this._pt); clearTimeout(this._pt2);
+      go({ view: 'loading', step: 0, compare: false });
+      this._pt = setTimeout(() => this.setState({ step: 1 }), 700);
+      this._pt2 = setTimeout(() => this.setState({ step: 2 }), 1400);
+      this._pt3 = setTimeout(() => this.setState({ view: 'results', sel: 'B' }), 2100);
+    };
+    const steps = ['Finding truck routes…', 'Checking the weather…', 'Scoring risk…'];
+    const previews = ['empty', 'results', 'notravel', 'error', 'shared', 'drive'];
+    const pvName = { empty: 'empty planner', results: 'results', notravel: 'all routes No Travel', error: 'weather service busy', shared: 'shared trip', drive: 'driving (GPS)' };
+    const pvNext = previews[(previews.indexOf(view) + 1) % previews.length] || 'empty';
+    const play = () => {
+      if (st.playing) { clearInterval(this._pl); go({ playing: false }); return; }
+      clearInterval(this._pl);
+      this._pl = setInterval(() => { const s = this.state || {}; const n = (s.hour == null ? 8 : s.hour) + 1;
+        if (n > 48) { clearInterval(this._pl); this.setState({ playing: false }); } else this.setState({ hour: n }); }, 350);
+      go({ playing: true });
+    };
+    return {
+      lines, halos, blobs, cities: G.cities.map((c) => ({ ...c, cls: c.side, st: 'left: ' + c.x + 'px; top: ' + c.y + 'px' })),
+      showCities: true,
+      vEmpty: view === 'empty', vLoading: view === 'loading', vError: view === 'error', vResults: view === 'results',
+      vNoTravel: view === 'notravel', vShared: view === 'shared', vDrive: view === 'drive', vFormish: view === 'empty' || view === 'loading' || view === 'error',
+      hasPlan: has, notShared: view !== 'shared', noPlan: !has, notDrive: view !== 'drive', planBusy: view === 'loading',
+      planLabel: view === 'loading' ? 'Planning…' : 'Plan routes', stepMsg: steps[st.step || 0],
+      bubbles, showBubbles: has && view !== 'drive', cards, recName: 'Take ' + rec.name + ', ' + rec.via, recLine: rec.line,
+      truckSt: 'left: ' + Math.round(tp[0]) + 'px; top: ' + Math.round(tp[1]) + 'px', showTruck: !!st.heat && has && view !== 'drive',
+      youSt: 'left: ' + Math.round(yp[0]) + 'px; top: ' + Math.round(yp[1]) + 'px',
+      compare: !!st.compare && has && view !== 'drive', notCompare: !(st.compare && has && view !== 'drive'),
+      openCompare: () => go({ compare: true }), closeCompare: () => go({ compare: false, openCp: null }),
+      layers: !!st.layers, layersExp: st.layers ? 'true' : 'false', toggleLayers: () => go({ layers: !st.layers }),
+      heat: !!st.heat, heatChk: st.heat ? 'true' : 'false', toggleHeat: () => go({ heat: !st.heat, playing: false }),
+      showSlider: !!st.heat && has && view !== 'drive',
+      trafficChk: st.trafficLines ? 'true' : 'false', toggleTraffic: () => go({ trafficLines: !st.trafficLines }),
+      riskLegend: !st.trafficLines, trafficLegend: !!st.trafficLines,
+      hour, hourLabel, onHour: (e) => go({ hour: Number(e && e.target ? e.target.value : 0) }),
+      playing: !!st.playing, notPlaying: !st.playing, playLabel: st.playing ? 'Pause' : 'Play the next 48 hours', play,
+      start: () => go({ view: 'drive', compare: false, layers: false }), endDrive: () => go({ view: 'results' }),
+      share: () => { clearTimeout(this._tt); go({ toast: 'Link copied' }); this._tt = setTimeout(() => this.setState({ toast: '' }), 2400); },
+      hasToast: !!st.toast, toast: st.toast || '',
+      edit: () => go({ view: 'empty', compare: false }), planNew: () => go({ view: 'empty', compare: false, form: { ...f, to: '' } }),
+      retry: plan, plan, later: () => { go({ view: 'results', sel: 'B' }); },
+      rules: !!st.rules, openRules: () => go({ rules: true }), closeRules: () => go({ rules: false }),
+      fFrom: f.from, fTo: f.to, fDate: f.date, fTime: f.time, fLoad: f.load,
+      onFrom: setF('from'), onTo: setF('to'), onDate: setF('date'), onTime: setF('time'), onLoad: setF('load'),
+      errTo: !!st.errTo, sugg, noSugg: q.length >= 3 && !matches.length, acFrom: acKey === 'from' && q.length >= 3, acTo: acKey === 'to' && q.length >= 3, toInvalid: st.errTo ? 'true' : 'false',
+      seg: [10, 25, 50].map((n) => ({ n: n + ' mi', pressed: f.step === n ? 'true' : 'false', pick: () => go({ form: { ...f, step: n } }) })),
+      hosChk: f.hos ? 'true' : 'false', toggleHos: () => go({ form: { ...f, hos: !f.hos } }),
+      pvLabel: 'Preview the ' + pvName[pvNext] + ' state', pvCycle: () => { clearInterval(this._pl); go({ view: pvNext, compare: false, playing: false, errTo: false }); },
+      sheetExp: st.sheetFull ? 'true' : 'false', sheetFull: !!st.sheetFull, toggleSheet: () => go({ sheetFull: !st.sheetFull }),
+      sheetLabel: st.sheetFull ? 'Show less' : 'Show more', notSheetFull: true
+    };
+  }
+}
+</script>
+</body>
+</html>
+

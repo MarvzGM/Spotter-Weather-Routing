@@ -112,7 +112,7 @@ Follows the Parking App's process, scaled down to this 16-hour job:
 ## 4. Architecture
 
 ```
-Browser (React + TS + MUI + react-leaflet, Vite build, served by Vercel CDN)
+Browser (React + TS + MUI + MapLibre GL (OpenFreeMap vector tiles), Vite build, served by Vercel CDN)
    │  same origin  /api/*
    ▼
 Django + DRF (Vercel Python function)
@@ -174,7 +174,7 @@ and cached; first-load JS chunk < 500 KB; Vercel CDN for static files.
 ## 9. Security
 
 Input-shape validation in serializers; route-dependent rules as typed service errors; atomic rate limits; HSTS, nosniff,
-frame-ancestors none, CSP (self + CARTO tiles); DEBUG off; keys only in env; no accounts by design; trip ids are
+frame-ancestors none, CSP (self + OpenFreeMap tiles); DEBUG off; keys only in env; no accounts by design; trip ids are
 unguessable UUIDs; outbound hosts fixed.
 
 ## 10. Open questions for the owner
@@ -189,4 +189,4 @@ unguessable UUIDs; outbound hosts fixed.
 Open-Meteo budget (one uncached plan ≈ 650 locations vs 600/min, 10,000/day); Vercel Python bundle size, duration,
 4.5 MB reply cap and cold start; a real 3-route reply and saved-row size; MUI + map first-load chunk < 500 KB; MUI
 theme from tokens.css in light and dark; TomTom request counting and 3 routes on short/long trips; Neon wake time and
-Upstash command budget; CARTO tile terms; HOS model (30-min + 10-h breaks only) stated in the README.
+Upstash command budget; OpenFreeMap tile terms; HOS model (30-min + 10-h breaks only) stated in the README.
