@@ -27,5 +27,24 @@ Git commit times back each row.
 | 2026-12-11 | 15:32 | 15:44 | 0.2 | T10 start: checked the git history for keys and personal paths (cleaned the home path out before the first push), created the public GitHub repo and pushed; read Vercel's current Python/Services docs; wrote vercel.json (frontend + Django services, CSP) and checked the build under that CSP in Chromium and WebKit | 10.7 |
 | 2026-12-11 | 15:44 | 18:44 | 3.0 | Map console warnings fixed (location button, missing icons, offline map errors); architecture page with diagrams; live-mode dev setup for trying the app; one-tab headed test setup (tests reuse one Chrome tab and undo their changes, incl. a pinned clock); Safari console warning fixed (main script preloaded for nothing); full runs: Chrome headed 47/47 and Safari 43/43 with a clean console | 13.7 |
 | 2026-12-11 | 18:44 | 21:26 | 1.8 | T11 README, Loom script, `.env.example`; Vercel deploy guided in the browser (owner: GitHub link, keys, identity check), Redis connected, live checks (real trip, headers, Lighthouse desktop 90); change audit READY; after-build regression headed (41 + 2 passed); architecture review and plugin findings; owner pushed `main` | 15.5 |
+| 2026-12-11 | 21:26 | 21:58 | 0.45 | After a PC restart: checked the redeploy (new build live, console clean), Lighthouse re-run (desktop 96, mobile 48), README limits and this work-hours log | 15.95 |
 
-Hours = active time measured from Claude Code activity + commits, breaks over 20 min removed (ShopifyProductManager `work-log.ts` run on this repo; last run 2026-12-11 21:26, 15.5 h). Re-measured 2026-12-11 10:17: three breaks (04:41–05:02, 05:05–05:25, 05:42–06:08) removed.
+Hours = active time measured from Claude Code activity + commits, breaks over 20 min removed (ShopifyProductManager `work-log.ts` run on this repo; last run 2026-12-11 21:58, 15.95 h). Re-measured 2026-12-11 10:17: three breaks (04:41–05:02, 05:05–05:25, 05:42–06:08) removed.
+
+## Work-hours log: active windows and the breaks taken out
+
+Commit times run from 04:00 to 21:58 (Manila, 11 Dec 2026), about 18 hours on the clock. Only the active windows count;
+every gap of more than 20 minutes with no activity and no commit is left out.
+
+| Active window (Manila) | Minutes | Break left out after it |
+|---|---|---|
+| 04:00–04:41 | 41 | 04:41–05:02 (21 min) |
+| 05:02–05:05 | 3 | 05:05–05:25 (20 min) |
+| 05:25–05:42 | 17 | 05:42–06:08 (26 min) |
+| 06:08–19:07 | 779 | 19:07–19:39 (32 min) |
+| 19:39–20:00 | 21 | 20:00–20:22 (22 min) |
+| 20:22–21:58 | 96 | — |
+| **Total** | **957 min = 15.95 h** | 121 min of breaks not counted |
+
+Not counted: the Loom recording (presentation, done by the owner after the build). All design and build work is
+inside the windows above (10 Dec measured: 0 h).

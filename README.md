@@ -155,5 +155,6 @@ they did not expect.
 
 ## Time spent
 
-About 14 hours ([TIMELOG.md](TIMELOG.md), active time measured from activity and commits), on 11 December 2026, built
-with Claude Code as my coding assistant.
+About 16 hours: 15.95 h of measured active time on 11 December 2026. Breaks of more than 20 minutes are left out, and
+every active window and break is listed in [TIMELOG.md](TIMELOG.md#work-hours-log-active-windows-and-the-breaks-taken-out).
+Built with Claude Code as my coding assistant.
