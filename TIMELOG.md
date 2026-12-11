@@ -13,5 +13,6 @@ Git commit times back each row.
 | 2026-12-11 | 08:42 | 09:05 | 0.4 | Options rebuild + compare page; one-glance route summary, tolls and road-problem chip added to the design; handoff | 4.0 |
 | 2026-12-11 | 09:05 | 09:24 | 0.3 | Project design canvas: planner prototype for phone + desktop (all states, layers, heatmap slider, compare, GPS, shared trip, risk rules, maps-style place suggestions), checked live in both themes | 4.3 |
 | 2026-12-11 | 09:24 | 10:06 | 0.7 | Round-2 approval paperwork; plan rewritten to the approved design; Parking App frontend backbone added (FSD layers, one API client, shared buttons with press bounce); handoff | 5.0 |
+| 2026-12-11 | 10:06 | 11:00 | 0.9 | Resumed from handoff; review round 2 (DISAGREE: weather time zones, forecast limit, cache) recorded and folded; lighter time-zone library (tzfpy, 5.1 MB); round-3 box proofs; owner said No, so live gap hunt (100-point weather batch, model-run key) | 5.9 |
 
 Hours = active time measured from Claude Code activity + commits, breaks over 20 min removed (ShopifyProductManager `work-log.ts` run on this repo). Re-measured 2026-12-11 10:17: three breaks (04:41–05:02, 05:05–05:25, 05:42–06:08) removed.
