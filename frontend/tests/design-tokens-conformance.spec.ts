@@ -101,7 +101,7 @@ function darkBlocks(css: string): Array<[number, number, number]> {
   const open = /([^{};]*)\{/g;
   let m: RegExpExecArray | null;
   while ((m = open.exec(css)) !== null) {
-    if (!isDarkSelector(m[1])) continue;
+    if (!isDarkSelector(m[1] ?? "")) continue;
     let depth = 1;
     let i = m.index + m[0].length;
     const bodyStart = i;

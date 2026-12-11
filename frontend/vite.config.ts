@@ -1,0 +1,24 @@
+// The app's build (index.html → src/main.tsx) and the dev server. In dev, /api goes to the local Django server
+// (same origin as on Vercel, so the client never needs a base URL or CORS).
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+
+export const DEV_PORT = 5173;
+export const API_TARGET = 'http://127.0.0.1:8000';
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    host: '127.0.0.1',
+    port: DEV_PORT,
+    strictPort: true,
+    proxy: { '/api': { target: API_TARGET, changeOrigin: false } },
+  },
+  preview: {
+    host: '127.0.0.1',
+    port: DEV_PORT + 1,
+    strictPort: true,
+    proxy: { '/api': { target: API_TARGET, changeOrigin: false } },
+  },
+  build: { outDir: 'dist', emptyOutDir: true, target: 'es2022' },
+});

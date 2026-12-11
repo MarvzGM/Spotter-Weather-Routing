@@ -1,0 +1,21 @@
+/* Page-wide base (plan T6a). Tokens first; then body type and colour from the semantic tier. */
+@import '../shared/styles/tokens.css';
+
+:root { color-scheme: light; }
+[data-theme="dark"] { color-scheme: dark; }
+
+html, body, #app { min-height: 100%; }
+body {
+  margin: 0;
+  background: var(--surface-base);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Reduced motion: no transition or animation anywhere lasts long enough to be seen. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto; }
+}

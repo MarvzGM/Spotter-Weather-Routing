@@ -49,6 +49,7 @@
   /* motion — UI transition duration + easing tiers */
   --km-dur-fast:120ms; --km-dur-base:200ms; --km-dur-slow:360ms;
   --km-ease-out:cubic-bezier(.2,.7,.2,1); --km-ease-in-out:cubic-bezier(.65,0,.35,1);
+  --km-scale-press:0.97;                  /* the small press "bounce" (owner's ask, T6a) */
   /* focus-ring hue — REPLACE alongside --km-brand-9 */
   --km-focus:#1d4ed8;
 
@@ -93,6 +94,10 @@
   /* motion roles (duration + easing, ready for `transition:` shorthand) */
   --motion-hover:var(--km-dur-fast) var(--km-ease-out);
   --motion-reveal:var(--km-dur-slow) var(--km-ease-out);
+  /* the two motion tokens every control reads (press, open, slide); both neutralised under reduced motion */
+  --duration:var(--km-dur-base);           --ease:var(--km-ease-out);
+  --press-scale:var(--km-scale-press);
+  --press-shade:color-mix(in srgb, var(--color-text) 10%, transparent);
   /* interactive-state roles */
   --color-focus:var(--km-focus);
   --color-disabled-bg:var(--km-neutral-3); --color-disabled-text:var(--km-neutral-8);
@@ -169,5 +174,6 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     --km-dur-fast:0.01ms; --km-dur-base:0.01ms; --km-dur-slow:0.01ms;
+    --km-scale-press:1;
   }
 }
