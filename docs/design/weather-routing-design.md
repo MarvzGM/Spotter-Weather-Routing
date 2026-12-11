@@ -107,7 +107,7 @@ Follows the Parking App's process, scaled down to this 16-hour job:
 - F1 plan: fill form → Plan → results (banner, cards, map, heatmap available) → select card → inspect checkpoints →
   drag slider / play → share.
 - F2 bad input: field errors inline before sending; server errors mapped to the same fields.
-- F3 shared link: open → read-only results from the saved snapshot (no new provider calls).
+- F3 shared link: open → the link's trip inputs re-plan live with today's forecast (a past departure plans from now and says so).
 
 ## 4. Architecture
 
@@ -120,15 +120,14 @@ Django + DRF (Vercel Python function)
    services/   trip_planner · heatmap · departure_advisor        (use cases; get adapters/repos passed in)
    domain/     risk · recommend · sampling · hos · geo            (pure, no I/O, unit-tested)
    adapters/   tomtom (routes, search) · openmeteo (hourly, batched) · cache (Redis/local)
-   repositories/ trip_repository → Trip model
    │                 │                    │                  │
    ▼                 ▼                    ▼                  ▼
-TomTom Routing   Open-Meteo forecast   Upstash Redis       Neon Postgres
-+ Search API     (no key, batched)     (cache, throttle)   (saved trips)
+TomTom Routing   Open-Meteo forecast   Upstash Redis
++ Search API     (no key, batched)     (cache, throttle)
 ```
 
-Dependency rule: domain imports nothing outward; services depend on adapter/repository functions passed in; only
-adapters touch the network; only the repository touches the ORM. Keys live only in server env vars.
+Dependency rule: domain imports nothing outward; services depend on adapter functions passed in; only
+adapters touch the network; the backend stores nothing (no database, owner 2026-12-11). Keys live only in server env vars.
 
 ## 5. API contract
 
@@ -158,15 +157,13 @@ adapters touch the network; only the repository touches the ORM. Keys live only 
   a merge, so a lost concurrent merge costs only a later re-fetch. At most 400 de-duplicated
   locations per plan, in batches of 100. Throttle counts go through Django's cache API.
 - Composition root `backend/routing/wiring.py` builds the adapters and hands them to the services.
-- `GET /api/trips/<uuid>` → the same body from the saved snapshot; 404 when unknown.
+- Share link `/trip?…` carries the trip inputs (~200 characters); the page re-plans through the same `POST /api/trips`, which saves nothing.
 
 ## 6. Data model
 
-`Trip(id uuid pk, origin_label, origin_lat, origin_lon, dest_label, dest_lat, dest_lon, departure_at, load_lb,
-interval_mi, hos bool, result jsonb, created_at)` — `result` is a deliberate frozen snapshot (the exact routes,
-forecast and answer shown), so a shared link always shows what was decided.
-All columns NOT NULL; CHECK `interval_mi IN (10,25,50)` and a load range; index on `created_at`; `forecast_at` stored;
-`result` capped (size measured first) and rows older than 30 days deleted. This flat schema is the one the plan uses.
+No database (owner, 2026-12-11: "Drop it so that it would be less complicated"). The backend is stateless:
+each plan is computed and returned; share links carry the inputs and re-plan live. Upstash Redis holds only the
+weather cache (per 0.25° cell, 30 min) and the rate-limit counters.
 
 ## 7. Risk logic and interpretation choices
 
@@ -179,7 +176,7 @@ for TomTom, time zones.
 
 Map and heatmap code split; markers and heatmap drawn on canvas; route geometry simplified on the server (~500 points
 per route); heatmap frames sent once and decoded once, so the slider only redraws (no network); provider calls batched
-and cached; first-load JS chunk < 500 KB; Vercel CDN for static files.
+and cached; every JS chunk < 500 KB except the MapLibre library and worker chunks (about 1.13 MB + 0.52 MB, judged by size and Lighthouse); Vercel CDN for static files.
 
 ## 9. Security
 
@@ -198,7 +195,7 @@ unguessable UUIDs; outbound hosts fixed.
 ## 11. Check first (unverified claims from the gap-hunt — each a task before the build depends on it)
 
 Open-Meteo budget (one uncached plan ≤ 400 locations + one retried batch of 100 = 500 vs 600/min; 10,000/day ≈ 25 cold plans; one retried batch per plan, so about one cold plan a minute; per-location counting not yet measured on our key);
-request budget: `maxDuration` 30 s in vercel.json, one 25 s `trip_planner` deadline, each provider call min(8 s, time left); Vercel Python bundle size, duration,
-4.5 MB reply cap and cold start; a real 3-route reply and saved-row size; MUI + map first-load chunk < 500 KB; MUI
-theme from tokens.css in light and dark; TomTom request counting and 3 routes on short/long trips; Neon wake time and
+request budget: `maxDuration` 30 s in vercel.json, one 20 s `trip_planner` deadline, each provider call min(8 s, time left); Vercel Python bundle size, duration,
+4.5 MB reply cap and cold start; a real 3-route reply size; MUI
+theme from tokens.css in light and dark; TomTom request counting and 3 routes on short/long trips; cold start and
 Upstash command budget; OpenFreeMap tile terms; HOS model (30-min + 10-h breaks only) stated in the README.

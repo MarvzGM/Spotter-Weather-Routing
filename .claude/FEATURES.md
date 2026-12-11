@@ -61,6 +61,26 @@ parse and lint unchanged):**
 
 ## WIP
 
+### corridor-heatmap: corridor-heatmap  [STATUS: WIP]  [OWNER: full-stack]
+- Paths: backend/routing/services/heatmap.py,frontend/src/features/heatmap/
+- Tests: backend/tests/test_heatmap.py,frontend/e2e/trip.spec.ts
+- Summary: Corridor weather-risk heatmap with 0-48 h slider and departure advisor
+
+### route-map-ui: route-map-ui  [STATUS: WIP]  [OWNER: full-stack]
+- Paths: frontend/src/
+- Tests: frontend/e2e/trip.spec.ts
+- Summary: Trip form, map with routes and checkpoints, route cards and recommendation
+
+### trip-planning-api: trip-planning-api  [STATUS: WIP]  [OWNER: full-stack]
+- Paths: backend/routing/
+- Tests: backend/tests/test_api.py,backend/tests/test_adapters.py,backend/tests/test_sampling.py
+- Summary: POST trips + geocode API (stateless, no database): routes, checkpoints at ETA, weather, security layer
+
+### risk-engine: risk-engine  [STATUS: WIP]  [OWNER: full-stack]
+- Paths: backend/routing/domain/risk.py,backend/routing/domain/recommend.py
+- Tests: backend/tests/test_risk.py,backend/tests/test_recommend.py
+- Summary: Pure risk levels, load rules and route ranking from the brief
+
 <!-- Active development. Empty Tests: field flagged as P1 by /next-step. -->
 
 ## Planned

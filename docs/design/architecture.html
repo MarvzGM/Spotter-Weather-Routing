@@ -49,7 +49,7 @@ b.a{color:var(--accent)}
   <h2>1 · Back end: one trip request, top to bottom</h2>
   <p class="lead">The browser calls <code>POST /api/trips</code>. The request passes down the layers, and only the bottom layers talk to outside services.</p>
   <figure>
-    <svg viewBox="0 0 980 520" role="img" aria-label="A trip request goes from the browser to the api layer, then services, which use pure domain rules and call adapters and the repository; adapters reach TomTom, Open-Meteo and Redis, the repository reaches Postgres.">
+    <svg viewBox="0 0 980 520" role="img" aria-label="A trip request goes from the browser to the api layer, then services, which use pure domain rules and call adapters; adapters reach TomTom, Open-Meteo and Redis. There is no database.">
       <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
       <!-- browser -->
       <rect class="box" x="330" y="10" width="320" height="52" rx="10"/>
@@ -78,19 +78,14 @@ b.a{color:var(--accent)}
       <text class="s" x="266" y="214">uses</text>
       <!-- adapters + repo -->
       <line class="arr" x1="430" y1="248" x2="300" y2="290" marker-end="url(#ar)"/>
-      <line class="arr" x1="560" y1="248" x2="700" y2="290" marker-end="url(#ar)"/>
-      <text class="s" x="330" y="270">calls</text><text class="s" x="630" y="270">saves / loads</text>
+      <text class="s" x="330" y="270">calls</text>
       <rect class="box" x="60" y="292" width="480" height="58" rx="9"/>
       <text class="h" x="300" y="314" text-anchor="middle">adapters/ · the only code that uses the network</text>
       <text class="s" x="300" y="334" text-anchor="middle">tomtom (routes, place search) · openmeteo (hourly, batched) · cache</text>
-      <rect class="box" x="600" y="292" width="340" height="58" rx="9"/>
-      <text class="h" x="770" y="314" text-anchor="middle">repositories/ · the only database code</text>
-      <text class="s" x="770" y="334" text-anchor="middle">trip repository → Trip table</text>
       <!-- externals -->
       <line class="arr" x1="130" y1="350" x2="130" y2="408" marker-end="url(#ar)"/>
       <line class="arr" x1="300" y1="350" x2="330" y2="408" marker-end="url(#ar)"/>
       <line class="arr" x1="470" y1="350" x2="540" y2="408" marker-end="url(#ar)"/>
-      <line class="arr" x1="770" y1="350" x2="790" y2="408" marker-end="url(#ar)"/>
       <rect class="ext" x="40" y="410" width="180" height="62" rx="9"/>
       <text class="te" x="130" y="434" text-anchor="middle">TomTom</text>
       <text class="s" x="130" y="454" text-anchor="middle">truck routes + search</text>
@@ -100,9 +95,6 @@ b.a{color:var(--accent)}
       <rect class="ext" x="450" y="410" width="180" height="62" rx="9"/>
       <text class="te" x="540" y="434" text-anchor="middle">Upstash Redis</text>
       <text class="s" x="540" y="454" text-anchor="middle">cache + rate-limit counts</text>
-      <rect class="ext" x="700" y="410" width="180" height="62" rx="9"/>
-      <text class="te" x="790" y="434" text-anchor="middle">Neon Postgres</text>
-      <text class="s" x="790" y="454" text-anchor="middle">saved trips (share links)</text>
       <text class="s" x="490" y="505" text-anchor="middle">dashed blue = outside service · orange = the part graded first (risk logic)</text>
     </svg>
     <figcaption>Arrows point down only. The risk logic in <b class="a">domain/</b> imports nothing, so it can be tested without TomTom, the weather service or a database.</figcaption>
