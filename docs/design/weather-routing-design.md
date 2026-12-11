@@ -146,8 +146,10 @@ adapters touch the network; only the repository touches the ORM. Keys live only 
 - `GET /api/rules` → the threshold table and load rules from `domain/risk.py`, so the S3 dialog and the logic share one source.
 - Request budget: Vercel `maxDuration` set and one overall deadline in `trip_planner`; the heatmap may move to a second,
   lazy request if the measured reply is too slow or large.
-- Weather: one 0.25° grid for snapping, caching and the heatmap; Open-Meteo asked in GMT with UTC hours (display zone per
-  checkpoint from `tzfpy`); cache key = (cell, model run hour), each entry storing the UTC hours it holds, so a
+- Weather: one 0.25° grid for snapping, caching and the heatmap; Open-Meteo asked with `timezone=GMT` and UTC
+  `start_hour`/`end_hour` = departure … max(arrival + 24 h, departure + 48 h), cut at today (UTC) + 15 days 23:00, so
+  every point's hours mean the same instants as the UTC ETAs (display zone per checkpoint from `tzfpy`); the departure
+  advisor re-scores from the already-fetched hours (no extra API calls) and drops offsets that reach a no-forecast hour; cache key = (cell, model run hour), each entry storing the UTC hours it holds, so a
   hit missing any needed hour fetches only those (two departures sharing a cell — test this). At most 400 de-duplicated
   locations per plan, in batches of 100. Throttle counts go through Django's cache API.
 - Composition root `backend/routing/wiring.py` builds the adapters and hands them to the services.
@@ -189,7 +191,7 @@ unguessable UUIDs; outbound hosts fixed.
 
 ## 11. Check first (unverified claims from the gap-hunt — each a task before the build depends on it)
 
-Open-Meteo budget (one uncached plan ≈ 650 locations vs 600/min, 10,000/day); Vercel Python bundle size, duration,
+Open-Meteo budget (one uncached plan ≤ 400 locations + one retried batch of 100 = 500 vs 600/min; 10,000/day ≈ 25 cold plans; per-location counting not yet measured on our key); Vercel Python bundle size, duration,
 4.5 MB reply cap and cold start; a real 3-route reply and saved-row size; MUI + map first-load chunk < 500 KB; MUI
 theme from tokens.css in light and dark; TomTom request counting and 3 routes on short/long trips; Neon wake time and
 Upstash command budget; OpenFreeMap tile terms; HOS model (30-min + 10-h breaks only) stated in the README.
