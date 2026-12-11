@@ -50,6 +50,9 @@
   --km-dur-fast:120ms; --km-dur-base:200ms; --km-dur-slow:360ms;
   --km-ease-out:cubic-bezier(.2,.7,.2,1); --km-ease-in-out:cubic-bezier(.65,0,.35,1);
   --km-scale-press:0.97;                  /* the small press "bounce" (owner's ask, T6a) */
+  /* control sizes (part 5 of the approved boards) */
+  --km-size-tile:2rem; --km-size-row-tall:3.5rem; --km-size-seg:2.25rem;
+  --km-size-knob-w:2.5rem; --km-size-knob-h:1.5rem; --km-size-knob-dot:1.125rem;
   /* focus-ring hue — REPLACE alongside --km-brand-9 */
   --km-focus:#1d4ed8;
 
@@ -98,6 +101,11 @@
   --duration:var(--km-dur-base);           --ease:var(--km-ease-out);
   --press-scale:var(--km-scale-press);
   --press-shade:color-mix(in srgb, var(--color-text) 10%, transparent);
+  --size-tile:var(--km-size-tile);         --size-row-tall:var(--km-size-row-tall);
+  --size-seg:var(--km-size-seg);
+  --size-knob-w:var(--km-size-knob-w);     --size-knob-h:var(--km-size-knob-h);
+  --size-knob-dot:var(--km-size-knob-dot);
+  --radius-card-lg:var(--prim-radius-lg);
   /* interactive-state roles */
   --color-focus:var(--km-focus);
   --color-disabled-bg:var(--km-neutral-3); --color-disabled-text:var(--km-neutral-8);
@@ -150,6 +158,9 @@
   --radius-pill: var(--prim-radius-pill);
   --color-brand:var(--km-brand-dark-9);    --color-brand-hover:var(--km-brand-dark-10);
   --color-focus:var(--km-brand-dark-9);
+  /* status text on dark surfaces needs the lighter steps to pass 4.5:1 */
+  --color-danger:var(--km-risk-severe-d);  --color-warning:var(--km-risk-moderate-d);
+  --color-success:var(--km-risk-low-d);    --color-info:var(--km-brand-dark-9);
   --risk-low:var(--km-risk-low-d);         --risk-moderate:var(--km-risk-moderate-d);
   --risk-high:var(--km-risk-high-d);       --risk-severe:var(--km-risk-severe-d);
   --risk-notravel:var(--km-risk-notravel-d);

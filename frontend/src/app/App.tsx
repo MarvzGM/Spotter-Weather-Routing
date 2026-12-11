@@ -1,7 +1,7 @@
 // The app shell (plan T6a): colour mode on <html>, the MUI theme read from tokens.css for that mode, the offline
 // notice, and the router.
 import CssBaseline from '@mui/material/CssBaseline';
-import { ThemeProvider } from '@mui/material/styles';
+import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { RouterProvider } from 'react-router-dom';
 import { Icon } from '../shared/ui';
@@ -41,12 +41,15 @@ export function Shell({ children }: { children: ReactNode }) {
     document.documentElement.dataset.theme = mode;
     return buildTheme(mode);
   }, [mode]);
+  // injectFirst: MUI's own styles go in before ui.css, so our token-driven rules win at equal specificity.
   return (
-    <ThemeProvider theme={theme}>
-      <CssBaseline />
-      <OfflineNotice />
-      {children}
-    </ThemeProvider>
+    <StyledEngineProvider injectFirst>
+      <ThemeProvider theme={theme}>
+        <CssBaseline />
+        <OfflineNotice />
+        {children}
+      </ThemeProvider>
+    </StyledEngineProvider>
   );
 }
 

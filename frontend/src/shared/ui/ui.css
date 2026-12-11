@@ -97,5 +97,75 @@
   gap: var(--space-gap-sm); padding: var(--space-inset-xs) var(--space-inset-sm);
   background: var(--color-warning); color: var(--surface-base); font-size: var(--text-small); font-weight: var(--font-weight-medium); }
 
+/* ── Card (part 5): raised surface, soft shadow ── */
+.ui-card { display: flex; flex-direction: column; gap: var(--space-inset-sm); padding: var(--space-inset-md);
+  border-radius: var(--radius-card-lg); background: var(--surface-raised); box-shadow: var(--shadow-float); }
+.ui-card-title { margin: 0; font-size: var(--text-lead); font-weight: var(--font-weight-bold); line-height: var(--leading-tight); }
+.ui-hint { margin: 0; font-size: var(--text-small); color: var(--color-text-muted); line-height: var(--leading-body); }
+
+/* ── Field: visible label over its control, error under it ── */
+.ui-field { display: flex; min-width: 0; flex-direction: column; gap: calc(var(--space-inset-xs) / 2); }
+.ui-label { font-size: var(--text-small); color: var(--color-text-muted); }
+.ui-field-error { font-size: var(--text-small); color: var(--color-danger); }
+.ui-input { width: 100%; min-height: var(--tap-min); box-sizing: border-box; margin: 0;
+  padding: 0 var(--space-inset-sm); border: var(--line-thin) solid var(--color-line); border-radius: var(--radius-md);
+  background: var(--surface-base); color: var(--color-text); font: inherit; font-size: var(--text-body);
+  transition: border-color var(--duration) var(--ease), box-shadow var(--duration) var(--ease); }
+.ui-input::placeholder { color: var(--color-text-muted); opacity: 0.8; }
+.ui-input:focus { outline: none; border-color: var(--color-focus); box-shadow: 0 0 0 calc(var(--line-thin) * 3) var(--tint-accent); }
+.ui-input[aria-invalid="true"] { border-color: var(--color-danger); }
+.ui-input::-webkit-outer-spin-button, .ui-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.ui-form { display: flex; flex-direction: column; gap: var(--space-inset-sm); margin: 0; }
+.ui-alert-box { padding: var(--space-inset-xs) var(--space-inset-sm); border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-danger) 10%, var(--surface-raised)); }
+.ui-plan-wait { display: flex; flex-direction: column; gap: var(--space-gap-sm); }
+.ui-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-gap-sm); }
+
+/* ── Switch ── */
+.ui-switch { display: flex; width: 100%; min-height: var(--tap-min); align-items: center; justify-content: space-between;
+  gap: var(--space-inset-sm); padding: 0; border: none; background: none; color: var(--color-text);
+  font: inherit; font-size: var(--text-body); text-align: left; cursor: pointer; }
+.ui-switch:focus-visible { outline: var(--line-thin) solid var(--color-focus); outline-offset: calc(var(--line-thin) * 2); border-radius: var(--radius-sm); }
+.ui-switch-knob { position: relative; flex: none; width: var(--size-knob-w); height: var(--size-knob-h);
+  border-radius: var(--radius-pill); background: var(--surface-sunken); box-shadow: inset 0 0 0 var(--line-thin) var(--color-line);
+  transition: background-color var(--duration) var(--ease); }
+.ui-switch-knob::after { content: ""; position: absolute; top: calc((var(--size-knob-h) - var(--size-knob-dot)) / 2);
+  left: calc((var(--size-knob-h) - var(--size-knob-dot)) / 2); width: var(--size-knob-dot); height: var(--size-knob-dot);
+  border-radius: var(--radius-pill); background: var(--surface-raised); box-shadow: var(--shadow-card);
+  transition: transform var(--duration) var(--ease); }
+.ui-switch[aria-checked="true"] .ui-switch-knob { background: var(--color-brand); box-shadow: none; }
+.ui-switch[aria-checked="true"] .ui-switch-knob::after { transform: translateX(calc(var(--size-knob-w) - var(--size-knob-h))); }
+
+/* ── Segment: MUI ToggleButtonGroup drawn as the board's segmented control ── */
+.ui-seg.MuiToggleButtonGroup-root { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column;
+  gap: calc(var(--space-inset-xs) / 2); padding: calc(var(--space-inset-xs) / 2); border-radius: var(--radius-md);
+  background: var(--surface-sunken); }
+.ui-seg .MuiToggleButton-root { min-height: var(--size-seg); margin: 0; padding: 0 var(--space-inset-xs);
+  border: none; border-radius: var(--radius-sm); background: none; color: var(--color-text);
+  font: inherit; font-size: var(--text-small); font-weight: var(--font-weight-bold); text-transform: none;
+  transition: background-color var(--duration) var(--ease), transform var(--duration) var(--ease); }
+.ui-seg .MuiToggleButton-root:hover { background: var(--tint-accent); }
+.ui-seg .MuiToggleButton-root:active { transform: scale(var(--press-scale)); }
+.ui-seg .MuiToggleButton-root.Mui-selected,
+.ui-seg .MuiToggleButton-root.Mui-selected:hover { background: var(--surface-raised); color: var(--color-text); box-shadow: var(--shadow-card); }
+.ui-seg .MuiToggleButton-root.Mui-focusVisible { outline: var(--line-thin) solid var(--color-focus); outline-offset: var(--line-thin); }
+
+/* ── Suggestion list (MUI Autocomplete's paper + options, drawn as the board's maps-style list) ── */
+.ui-ac.MuiPaper-root { margin-top: calc(var(--space-inset-xs) / 2); border: var(--line-thin) solid var(--color-line);
+  border-radius: var(--radius-md); background: var(--surface-raised); color: var(--color-text); box-shadow: var(--shadow-float); overflow: hidden; }
+.ui-ac .MuiAutocomplete-listbox { padding: 0; max-height: none; }
+.ui-ac .MuiAutocomplete-option { display: flex; min-height: var(--size-row-tall); align-items: center; gap: var(--space-inset-sm);
+  padding: var(--space-inset-xs) var(--space-inset-sm); border-bottom: var(--line-thin) solid var(--color-line); }
+.ui-ac .MuiAutocomplete-option:last-child { border-bottom: none; }
+.ui-ac .MuiAutocomplete-option.Mui-focused,
+.ui-ac .MuiAutocomplete-option[aria-selected="true"].Mui-focused { background: var(--surface-elevated); }
+.ui-ac .MuiAutocomplete-noOptions, .ui-ac .MuiAutocomplete-loading { padding: var(--space-inset-sm); font-size: var(--text-body); color: var(--color-text-muted); }
+.ui-tile { display: grid; flex: none; width: var(--size-tile); height: var(--size-tile); place-items: center;
+  border-radius: var(--radius-pill); background: var(--surface-sunken); color: var(--color-text-muted); }
+.ui-ac-text { display: flex; min-width: 0; flex-direction: column; gap: calc(var(--space-inset-xs) / 4); }
+.ui-ac-name { font-size: var(--text-body); color: var(--color-text-muted); overflow-wrap: anywhere; }
+.ui-ac-name b { color: var(--color-text); font-weight: var(--font-weight-bold); }
+.ui-ac-line { font-size: var(--text-small); color: var(--color-text-muted); overflow-wrap: anywhere; }
+
 /* ── Visually hidden but read out ── */
 .ui-sr { position: absolute; width: var(--line-thin); height: var(--line-thin); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

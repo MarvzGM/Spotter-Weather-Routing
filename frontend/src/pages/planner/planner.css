@@ -1,0 +1,4 @@
+/* Planner layout (T6): the form panel; T7 adds the map beside it on a computer and under it on a phone. */
+.planner { min-height: 100vh; background: var(--map-land); }
+.planner-panel { display: flex; flex-direction: column; gap: var(--space-inset-sm);
+  width: min(100%, var(--layout-panel)); box-sizing: border-box; padding: var(--space-inset-sm); }
