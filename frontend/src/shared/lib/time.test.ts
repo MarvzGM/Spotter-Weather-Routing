@@ -1,7 +1,7 @@
 // The local date/time helpers behind the form (formatting utils, plan T6).
 import { describe, expect, it } from 'vitest';
 import { formatWhole } from './index';
-import { dateValue, formatDayTime, fromLocalFields, nextWholeHour, timeValue, toOffsetIso } from './time';
+import { dateValue, formatDayTime, fromLocalFields, nextWholeHour, shiftIso, timeValue, toOffsetIso } from './time';
 
 describe('local date and time fields', () => {
   it('turn a local instant into the inputs\' values and back', () => {
@@ -33,6 +33,14 @@ describe('local date and time fields', () => {
 
   it('say a day and time the way the boards do', () => {
     expect(formatDayTime(new Date(2026, 11, 12, 8, 0))).toBe('Sat 12 Dec 08:00');
+  });
+
+  it('move an ISO time by whole hours, keeping its written offset', () => {
+    expect(shiftIso('2026-12-12T08:00-06:00', 6)).toBe('2026-12-12T14:00-06:00');
+    expect(shiftIso('2026-12-12T20:00-06:00', 6)).toBe('2026-12-13T02:00-06:00');
+    expect(shiftIso('2026-12-12T08:30+05:30', 2)).toBe('2026-12-12T10:30+05:30');
+    expect(shiftIso('2026-12-12T23:00Z', 2)).toBe('2026-12-13T01:00Z');
+    expect(new Date(shiftIso('2026-12-12T08:00-06:00', 4)).getTime() - new Date('2026-12-12T08:00-06:00').getTime()).toBe(4 * 3_600_000);
   });
 
   it('write whole numbers with separators', () => {

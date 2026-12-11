@@ -1,0 +1,2 @@
+.compare { display: flex; flex-direction: column; gap: var(--space-gap-sm); }
+.compare-head { display: flex; align-items: center; gap: var(--space-gap-sm); font-size: var(--text-small); color: var(--color-text-muted); }

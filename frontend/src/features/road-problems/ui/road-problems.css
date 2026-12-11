@@ -1,0 +1,7 @@
+.road-problems { display: contents; }
+.road-problems-chip { min-height: var(--tap-min); border: var(--line-thin) solid var(--color-line); font: inherit;
+  font-size: var(--text-small); cursor: pointer; }
+.road-problems-chip .ui-icon { color: var(--color-warning); }
+.road-problems-chip:focus-visible { outline: var(--line-thin) solid var(--color-focus); outline-offset: var(--line-thin); }
+.road-problems-list { flex-basis: 100%; display: grid; gap: var(--space-inset-xs); margin: 0; padding: 0; list-style: none;
+  font-size: var(--text-small); line-height: var(--leading-body); }

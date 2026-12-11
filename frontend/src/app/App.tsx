@@ -2,26 +2,13 @@
 // notice, and the router.
 import CssBaseline from '@mui/material/CssBaseline';
 import { StyledEngineProvider, ThemeProvider } from '@mui/material/styles';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { RouterProvider } from 'react-router-dom';
+import { useColorMode } from '../shared/lib';
 import { Icon } from '../shared/ui';
 import { makeRouter } from './router';
-import { buildTheme, pickMode, type ColorMode } from './theme';
+import { buildTheme } from './theme';
 import { useOnline } from './useOnline';
-
-const DARK_QUERY = '(prefers-color-scheme: dark)';
-
-function useColorMode(): ColorMode {
-  const media = typeof window.matchMedia === 'function' ? window.matchMedia(DARK_QUERY) : null;
-  const [mode, setMode] = useState<ColorMode>(() => pickMode(window.location.search, media?.matches ?? false));
-  useEffect(() => {
-    if (!media) return;
-    const onChange = () => setMode(pickMode(window.location.search, media.matches));
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, [media]);
-  return mode;
-}
 
 export function OfflineNotice() {
   const online = useOnline();

@@ -53,6 +53,13 @@
   /* control sizes (part 5 of the approved boards) */
   --km-size-tile:2rem; --km-size-row-tall:3.5rem; --km-size-seg:2.25rem;
   --km-size-knob-w:2.5rem; --km-size-knob-h:1.5rem; --km-size-knob-dot:1.125rem;
+  /* map roles (T7): halo under route lines, map labels, the driver's dot, heat-layer hues, dialog scrim */
+  --km-halo-light:#ffffff; --km-halo-dark:#0e1215;
+  --km-you:#2563eb; --km-you-d:#60a5fa;
+  --km-heat-wind:#0e7490; --km-heat-wind-d:#22d3ee;
+  --km-heat-rain:#1d4ed8; --km-heat-rain-d:#93c5fd;
+  --km-scrim:rgba(17,24,28,.45); --km-scrim-d:rgba(0,0,0,.6);
+  --km-line-route:0.375rem; --km-line-route-thin:0.25rem;
   /* focus-ring hue — REPLACE alongside --km-brand-9 */
   --km-focus:#1d4ed8;
 
@@ -106,6 +113,11 @@
   --size-knob-w:var(--km-size-knob-w);     --size-knob-h:var(--km-size-knob-h);
   --size-knob-dot:var(--km-size-knob-dot);
   --radius-card-lg:var(--prim-radius-lg);
+  --route-halo:var(--km-halo-light);       --map-label:var(--km-neutral-11);
+  --you:var(--km-you);
+  --heat-wind:var(--km-heat-wind);         --heat-rain:var(--km-heat-rain);
+  --scrim:var(--km-scrim);
+  --route-width:var(--km-line-route);      --route-width-thin:var(--km-line-route-thin);
   /* interactive-state roles */
   --color-focus:var(--km-focus);
   --color-disabled-bg:var(--km-neutral-3); --color-disabled-text:var(--km-neutral-8);
@@ -168,6 +180,10 @@
   --map-road:var(--km-neutral-11);
   --surface-raised:var(--km-dark-2);       --surface-sunken:var(--km-dark-1);
   --shadow-float:0 0.125rem 0.375rem -0.0625rem rgba(0,0,0,.45), 0 0.75rem 2rem -0.5rem rgba(0,0,0,.6);
+  --route-halo:var(--km-halo-dark);        --map-label:var(--km-neutral-7);
+  --you:var(--km-you-d);
+  --heat-wind:var(--km-heat-wind-d);       --heat-rain:var(--km-heat-rain-d);
+  --scrim:var(--km-scrim-d);
   --traffic-free:var(--km-risk-low-d);     --traffic-slow:var(--km-risk-moderate-d);
   --traffic-heavy:var(--km-risk-severe-d);
 }

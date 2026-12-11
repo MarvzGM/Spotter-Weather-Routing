@@ -1,0 +1,11 @@
+.rules.MuiPaper-root { width: min(calc(100vw - var(--space-inset-md) * 2), calc(var(--layout-panel) * 1.4)); max-width: none;
+  margin: var(--space-inset-sm); padding: var(--space-inset-md); border-radius: var(--radius-card-lg);
+  background: var(--surface-raised); color: var(--color-text); box-shadow: var(--shadow-float); }
+.rules-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-gap-sm); }
+.rules h2 { margin: 0; font-size: var(--text-lead); }
+.rules h3 { margin: var(--space-inset-sm) 0 var(--space-inset-xs); font-size: var(--text-body); }
+.rules p, .rules li { font-size: var(--text-small); line-height: var(--leading-body); }
+.rules ul { margin: 0; padding-left: var(--space-inset-md); }
+.rules table { width: 100%; border-collapse: collapse; font-size: var(--text-small); }
+.rules th, .rules td { padding: var(--space-inset-xs); border-bottom: var(--line-thin) solid var(--color-line); text-align: left; vertical-align: top; }
+.MuiBackdrop-root:not(.MuiBackdrop-invisible) { background: var(--scrim); }

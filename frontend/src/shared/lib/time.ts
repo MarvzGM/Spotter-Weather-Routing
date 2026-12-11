@@ -32,6 +32,15 @@ export function toOffsetIso(d: Date): string {
   return `${dateValue(d)}T${timeValue(d)}${sign}${pad(Math.floor(abs / 60))}:${pad(abs % 60)}`;
 }
 
+/** An ISO time moved by whole hours, keeping its own written offset ("…T08:00-06:00" + 6 h → "…T14:00-06:00"). */
+export function shiftIso(iso: string, hours: number): string {
+  const at = new Date(new Date(iso).getTime() + hours * 3_600_000);
+  const off = /([+-]\d{2}:\d{2}|Z)$/.exec(iso)?.[1] ?? 'Z';
+  if (off === 'Z') return `${at.toISOString().slice(0, 16)}Z`;
+  const minutes = (off[0] === '-' ? -1 : 1) * (Number(off.slice(1, 3)) * 60 + Number(off.slice(4, 6)));
+  return `${new Date(at.getTime() + minutes * 60_000).toISOString().slice(0, 16)}${off}`;
+}
+
 /** The start of the next whole hour after `now`. */
 export function nextWholeHour(now: Date): Date {
   const d = new Date(now);

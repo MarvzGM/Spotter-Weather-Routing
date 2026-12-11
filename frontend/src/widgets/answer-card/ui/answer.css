@@ -1,0 +1,21 @@
+/* Answer card + trip summary (parts 2, 3). */
+.answer { gap: var(--space-gap-sm); }
+/* A text line, not a flex row: the reason after "Recommended" wraps as words under it, not as a squeezed column. */
+.answer-eyebrow { display: block; font-size: var(--text-small); line-height: var(--leading-body);
+  font-weight: var(--font-weight-bold); color: var(--color-brand); text-transform: uppercase; letter-spacing: var(--tracking-wide); }
+.answer-eyebrow > svg { vertical-align: middle; margin-inline-end: var(--space-inset-xs); }
+.answer-why { text-transform: none; letter-spacing: 0; font-weight: var(--font-weight-medium); color: var(--color-text-muted); }
+.answer-title { margin: 0; font-size: var(--text-lead); line-height: var(--leading-tight); }
+.answer-line { margin: 0; font-size: var(--text-body); line-height: var(--leading-body); }
+.answer-tip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-gap-sm); padding: var(--space-inset-xs) var(--space-inset-sm);
+  border-radius: var(--radius-md); background: var(--tint-accent); font-size: var(--text-small); }
+.answer-tip > span { flex: 1 1 12rem; }
+.answer-stop { padding: var(--space-inset-xs) var(--space-inset-sm); border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--risk-notravel) 14%, var(--surface-raised)); }
+.answer-actions { display: flex; flex-wrap: wrap; gap: var(--space-gap-sm); margin-top: var(--space-inset-xs); }
+
+.trip-summary { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--space-gap-sm);
+  padding: var(--space-inset-xs) var(--space-inset-xs) var(--space-inset-xs) var(--space-inset-md); }
+.trip-summary-text { display: flex; min-width: 0; flex-direction: column; gap: calc(var(--space-inset-xs) / 4); }
+.trip-summary-text b { font-size: var(--text-body); }
+.trip-summary-text span { font-size: var(--text-small); color: var(--color-text-muted); }

@@ -1,4 +1,35 @@
-/* Planner layout (T6): the form panel; T7 adds the map beside it on a computer and under it on a phone. */
-.planner { min-height: 100vh; background: var(--map-land); }
-.planner-panel { display: flex; flex-direction: column; gap: var(--space-inset-sm);
-  width: min(100%, var(--layout-panel)); box-sizing: border-box; padding: var(--space-inset-sm); }
+/* Planner layout (T6–T7). Map behind everything; phone: header on top, a bottom sheet sized to its content up to
+   70 % (88 % for the form); computer (48rem and up): a 400 px column floating on the left. */
+.planner { position: relative; height: 100dvh; overflow: hidden; background: var(--map-land); }
+
+.planner-head { position: absolute; z-index: var(--z-sticky); top: var(--space-inset-sm); left: var(--space-inset-sm);
+  right: calc(var(--space-inset-sm) * 2 + var(--tap-min)); flex-direction: row; align-items: center; gap: var(--space-gap-sm);
+  padding: var(--space-inset-xs) var(--space-inset-xs) var(--space-inset-xs) var(--space-inset-sm); }
+.planner-brand { display: inline-flex; flex: 0 1 auto; align-items: center; gap: var(--space-inset-xs); min-width: 0;
+  overflow: hidden; white-space: nowrap; }
+.planner-brand .ui-icon { color: var(--color-brand); }
+.planner-brand span { color: var(--color-text-muted); }
+.planner-link { margin-left: auto; white-space: nowrap; min-height: var(--tap-min); padding: 0 var(--space-inset-xs); border: none; background: none; color: var(--color-brand);
+  font: inherit; font-size: var(--text-small); font-weight: var(--font-weight-bold); text-decoration: underline;
+  text-underline-offset: calc(var(--line-thin) * 3); cursor: pointer; }
+.planner-link:focus-visible { outline: var(--line-thin) solid var(--color-focus); outline-offset: var(--line-thin); border-radius: var(--radius-sm); }
+.planner-head .mapbtn { box-shadow: none; }
+
+.planner-panel { position: absolute; z-index: var(--z-drawer); left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
+  gap: var(--space-gap-sm); max-height: 70dvh; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+  padding: var(--space-inset-sm); border-radius: var(--radius-card-lg) var(--radius-card-lg) 0 0;
+  background: var(--surface-base); box-shadow: var(--shadow-float); }
+.planner[data-view="form"] .planner-panel { max-height: 88dvh; }
+.planner-panel > .ui-card { box-shadow: none; }
+.planner-note { margin: 0; }
+
+@media (max-width: 47.99rem) { .planner-brand span, .planner-brand .ui-icon { display: none; } }
+
+@media (min-width: 48rem) {
+  .planner-head { right: auto; width: var(--layout-panel); box-sizing: border-box; }
+  .planner-panel { top: calc(var(--space-inset-sm) * 2 + var(--tap-min) + var(--space-inset-xs) * 2); bottom: auto;
+    left: var(--space-inset-sm); right: auto; width: var(--layout-panel); max-height: calc(100dvh - var(--tap-min) * 2.5);
+    padding: 0; border-radius: 0; background: none; box-shadow: none; }
+  .planner[data-view="form"] .planner-panel { max-height: calc(100dvh - var(--tap-min) * 2.5); }
+  .planner-panel > .ui-card { box-shadow: var(--shadow-float); }
+}

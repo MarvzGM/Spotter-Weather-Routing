@@ -4,7 +4,9 @@
 // var() strings. A token that is not there (jsdom) leaves MUI's default for that slot.
 import { createTheme, type Theme, type ThemeOptions } from '@mui/material/styles';
 
-export type ColorMode = 'light' | 'dark';
+import type { ColorMode } from '../shared/lib';
+
+export type { ColorMode };
 
 type Read = (name: string) => string;
 
@@ -51,9 +53,4 @@ export function buildTheme(mode: ColorMode, read: Read = cssReader()): Theme {
   });
 }
 
-/** The colour mode to show: `?mode=light|dark` (tests and the design check) wins, else the device's setting. */
-export function pickMode(search: string, prefersDark: boolean): ColorMode {
-  const asked = new URLSearchParams(search).get('mode');
-  if (asked === 'light' || asked === 'dark') return asked;
-  return prefersDark ? 'dark' : 'light';
-}
+export { pickMode } from '../shared/lib';

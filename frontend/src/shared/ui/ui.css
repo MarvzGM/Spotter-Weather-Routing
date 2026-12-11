@@ -167,5 +167,10 @@
 .ui-ac-name b { color: var(--color-text); font-weight: var(--font-weight-bold); }
 .ui-ac-line { font-size: var(--text-small); color: var(--color-text-muted); overflow-wrap: anywhere; }
 
+/* ── Toast ── */
+.ui-toast { display: inline-flex; align-items: center; gap: var(--space-inset-xs); padding: var(--space-inset-xs) var(--space-inset-md);
+  border-radius: var(--radius-pill); background: var(--color-text); color: var(--surface-base); box-shadow: var(--shadow-float);
+  font-size: var(--text-body); font-weight: var(--font-weight-bold); }
+
 /* ── Visually hidden but read out ── */
 .ui-sr { position: absolute; width: var(--line-thin); height: var(--line-thin); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
