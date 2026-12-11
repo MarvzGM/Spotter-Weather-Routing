@@ -149,8 +149,11 @@ adapters touch the network; only the repository touches the ORM. Keys live only 
 - Weather: one 0.25° grid for snapping, caching and the heatmap; Open-Meteo asked with `timezone=GMT` and UTC
   `start_hour`/`end_hour` = departure … max(arrival + 24 h, departure + 48 h), cut at today (UTC) + 15 days 23:00, so
   every point's hours mean the same instants as the UTC ETAs (display zone per checkpoint from `tzfpy`); the departure
-  advisor re-scores from the already-fetched hours (no extra API calls) and drops offsets that reach a no-forecast hour; cache key = (cell, model run hour), each entry storing the UTC hours it holds, so a
-  hit missing any needed hour fetches only those (two departures sharing a cell — test this). At most 400 de-duplicated
+  advisor re-scores from the already-fetched hours (no extra API calls) and drops offsets that reach a no-forecast hour; cache key = (cell size + cell) only — the forecast reply carries no model-run field and the
+  default forecast blends models — each entry storing the UTC hours it holds plus `fetched_at`, kept 30 min (a merge
+  keeps the earlier `fetched_at`); a hit missing any needed hour fetches only those (two departures sharing a cell —
+  test this). Each plan works from the hours it fetched or read in its own request, never re-reading the cache after
+  a merge, so a lost concurrent merge costs only a later re-fetch. At most 400 de-duplicated
   locations per plan, in batches of 100. Throttle counts go through Django's cache API.
 - Composition root `backend/routing/wiring.py` builds the adapters and hands them to the services.
 - `GET /api/trips/<uuid>` → the same body from the saved snapshot; 404 when unknown.
