@@ -2,7 +2,8 @@
 // sweep that fails any test whose page logged an error or a failed request, and a way to rewrite the real plan reply
 // (fixture mode) for the cases the recorded fixture cannot produce (2 routes, No Travel everywhere, drive timing).
 import { basename } from 'node:path';
-import { test as base, expect, type Page, type Route as PwRoute } from '@playwright/test';
+import type { BrowserContext, CDPSession, Disposable, Page, Route as PwRoute } from '@playwright/test';
+import { test as base, expect } from '../fixtures/cdp-test.js';
 import { consoleSweep } from './console-sweep';
 
 export const WIDTHS = { phone: { width: 390, height: 844 }, computer: { width: 1280, height: 800 } } as const;
@@ -42,8 +43,67 @@ type Sweep = {
 /** The feature slug (.claude/FEATURES.md) each spec file walks, for its console_sweep manifest row. */
 const SLUG_BY_SPEC: Record<string, string> = { 'trip.spec.ts': 'route-map-ui', 'drive.spec.ts': 'route-map-ui', 'smoothness.spec.ts': 'corridor-heatmap' };
 
-export const test = base.extend<{ sweep: Sweep }>({
-  sweep: [async ({ page }, use, testInfo) => {
+/**
+ * Headed runs reuse ONE tab (fixtures/cdp-test), so whatever a test changes on its page or context would leak into
+ * the next test. This fixture records each change as the test makes it and undoes it after: page listeners, init
+ * scripts, routes, a pinned clock (measured 2026-12-11: without the reset the next test still read the year 2001;
+ * setSystemTime(now) + resume() made time and timers real again), permissions, geolocation, offline, colour scheme
+ * and a CDP session's CPU throttle. Headless runs get a fresh context per test, where the undo is harmless.
+ */
+async function undoTabChanges({ page, context }: { page: Page; context: BrowserContext }, use: () => Promise<void>) {
+  const listeners: [string, (...a: unknown[]) => void][] = [];
+  const scripts: Disposable[] = [];
+  const sessions: CDPSession[] = [];
+  let clockPinned = false;
+  const orig = { on: page.on, addInitScript: page.addInitScript, newCDPSession: context.newCDPSession,
+    setFixedTime: page.clock.setFixedTime, setSystemTime: page.clock.setSystemTime, install: page.clock.install };
+  type Listen = (event: string, fn: (...a: unknown[]) => void) => Page;
+  page.on = ((event: string, fn: (...a: unknown[]) => void) => {
+    listeners.push([event, fn]);
+    return (orig.on as unknown as Listen).call(page, event, fn);
+  }) as Page['on'];
+  page.addInitScript = (async (...args: Parameters<Page['addInitScript']>) => {
+    const d = await orig.addInitScript.apply(page, args);
+    scripts.push(d);
+    return d;
+  }) as Page['addInitScript'];
+  context.newCDPSession = (async (...args: Parameters<BrowserContext['newCDPSession']>) => {
+    const s = await orig.newCDPSession.apply(context, args);
+    sessions.push(s);
+    return s;
+  }) as BrowserContext['newCDPSession'];
+  for (const k of ['setFixedTime', 'setSystemTime', 'install'] as const) {
+    const fn = orig[k] as (...a: unknown[]) => Promise<void>;
+    (page.clock as unknown as Record<string, unknown>)[k] = (...a: unknown[]) => { clockPinned = true; return fn.apply(page.clock, a); };
+  }
+
+  await use();
+
+  Object.assign(page, { on: orig.on, addInitScript: orig.addInitScript });
+  Object.assign(page.clock, { setFixedTime: orig.setFixedTime, setSystemTime: orig.setSystemTime, install: orig.install });
+  context.newCDPSession = orig.newCDPSession;
+  const off = page.off as unknown as (event: string, fn: (...a: unknown[]) => void) => Page;
+  for (const [event, fn] of listeners) off.call(page, event, fn);
+  for (const s of scripts) await s.dispose().catch(() => {});
+  for (const s of sessions) {
+    await s.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {});
+    await s.detach().catch(() => {});
+  }
+  if (clockPinned) {
+    await page.clock.setSystemTime(Date.now()).catch(() => {});
+    await page.clock.resume().catch(() => {});
+  }
+  await page.unrouteAll({ behavior: 'ignoreErrors' }).catch(() => {});
+  await context.clearPermissions().catch(() => {});
+  await context.setGeolocation(null).catch(() => {});
+  await context.setOffline(false).catch(() => {});
+  await page.emulateMedia({ colorScheme: null }).catch(() => {});
+}
+
+export const test = base.extend<{ tabReset: void; sweep: Sweep }>({
+  tabReset: [async ({ page, context }, use) => undoTabChanges({ page, context }, use), { auto: true }],
+  // Depends on tabReset so its listeners are recorded (and removed) by it; its own check runs before the undo.
+  sweep: [async ({ page, tabReset: _ }, use, testInfo) => {
     // The plugin's recorder writes one console_sweep row per test to e2e/.shots/manifest.json (evidence);
     // the checks below fail the test on any error it did not declare.
     const record = consoleSweep(page, { slug: SLUG_BY_SPEC[basename(testInfo.file)] ?? 'route-map-ui' });
