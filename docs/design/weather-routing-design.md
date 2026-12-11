@@ -147,7 +147,7 @@ adapters touch the network; only the repository touches the ORM. Keys live only 
 - Request budget: Vercel `maxDuration` set and one overall deadline in `trip_planner`; the heatmap may move to a second,
   lazy request if the measured reply is too slow or large.
 - Weather: one 0.25° grid for snapping, caching and the heatmap; Open-Meteo asked in GMT with UTC hours (display zone per
-  checkpoint from `timezonefinder`); cache key = (cell, model run hour), each entry storing the UTC hours it holds, so a
+  checkpoint from `tzfpy`); cache key = (cell, model run hour), each entry storing the UTC hours it holds, so a
   hit missing any needed hour fetches only those (two departures sharing a cell — test this). At most 400 de-duplicated
   locations per plan, in batches of 100. Throttle counts go through Django's cache API.
 - Composition root `backend/routing/wiring.py` builds the adapters and hands them to the services.
