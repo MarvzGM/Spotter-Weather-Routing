@@ -143,7 +143,8 @@ adapters touch the network; only the repository touches the ORM. Keys live only 
   clear), byte 5 = no forecast (drawn grey-hatched, never as low); geometry `[[lat,lon]]` ~500 points; `reasons[]` are ready-to-show strings; `checkpoint_hours` gives drive mode
   2 bytes per fetched UTC hour per checkpoint cell (level, main cause none/wind/rain/snow), ≤ 0.5 MB, reply ≤ 1 MB. One error envelope
   `{code, message, fields?, retry_after?, request_id}` (request id also in the `X-Request-Id` header): 400 field errors (`HorizonExceeded` on `departure`, `NoRoute` on `destination`), 429 with `retry_after`,
-  502/503 typed provider errors (a provider timeout maps to 502). 10/min/IP in production.
+  502/503 typed provider errors (`ProviderTimeout` and `ProviderError` → 502, `ProviderRateLimited` → 503
+  with `retry_after` 60; `NoRoute` → 400 on `destination`). 10/min/IP in production.
 - `GET /api/rules` → the threshold table and load rules from `domain/risk.py`, so the S3 dialog and the logic share one source.
 - Request budget: Vercel `maxDuration` set and one overall deadline in `trip_planner`; the heatmap may move to a second,
   lazy request if the measured reply is too slow or large.
