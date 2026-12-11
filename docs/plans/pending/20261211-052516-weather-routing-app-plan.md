@@ -341,5 +341,6 @@ RETIRED: "only repositories import the ORM model"
 ## Verification
 
 - T1 done — 7f86343 (backend scaffold, risk.py + recommend.py; `uv run pytest`: 70 passed)
+- T2 done — 5881c92 (sampling.py, hos.py, geo.py; coast-to-coast grid 0.5°, 369 cells ≤ 400; `uv run pytest`: 106 passed)
 
 ## Sign-off
