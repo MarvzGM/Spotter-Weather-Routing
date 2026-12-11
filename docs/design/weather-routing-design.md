@@ -100,7 +100,7 @@ Follows the Parking App's process, scaled down to this 16-hour job:
 - **Defaults (author's call):** departure = next whole hour; heatmap off until a plan exists; theme follows the system;
   Share shows a "Link copied" toast; the Planner stays on `/`; checkpoint list collapsed and virtualised.
 - **Code places (FSD) — one layout for design, plan, diagram and FEATURES.md:** pages `frontend/src/pages/PlannerPage.tsx`, `SharedTripPage.tsx`; widgets
-  `frontend/src/widgets/{trip-form,route-compare,route-map,risk-heatmap}/ui/*.tsx`; only `shared/api` calls the back end.
+  `frontend/src/widgets/{trip-form,route-compare,route-map,risk-heatmap,drive-panel}/ui/*.tsx`; features `plan-trip, pick-place, share-trip, drive-mode`; entities `trip, route, checkpoint, place`; only `shared/api` (one client: typed results, 30 s timeout, GET-only retry, abort, request id) calls the back end. Layering, error layers (CrashGuard, PageFrame, offline notice) and reusable parts are ported from the Parking App (owner, 2026-12-11); a layer guard test enforces the import rules.
 
 ## 3. Main flows
 
@@ -140,7 +140,7 @@ adapters touch the network; only the repository touches the ORM. Keys live only 
   miles_avoided}|null, heatmap{cell_deg, cells:[[lat,lon]], start, hours, frames:[base64]}, notes:[{code,message}],
   planned_at, forecast_at}`. Levels are snake_case (`low`…`no_travel`); heatmap bytes 0–4 = low…no_travel (low drawn
   clear); geometry `[[lat,lon]]` ~500 points; `reasons[]` are ready-to-show strings. One error envelope
-  `{code, message, fields?, retry_after?}`: 400 field errors (`HorizonExceeded` on `departure`), 429 with `retry_after`,
+  `{code, message, fields?, retry_after?, request_id}` (request id also in the `X-Request-Id` header): 400 field errors (`HorizonExceeded` on `departure`), 429 with `retry_after`,
   502/503 typed provider errors (a provider timeout maps to 502). 10/min/IP in production.
 - `GET /api/rules` → the threshold table and load rules from `domain/risk.py`, so the S3 dialog and the logic share one source.
 - Request budget: Vercel `maxDuration` set and one overall deadline in `trip_planner`; the heatmap may move to a second,
