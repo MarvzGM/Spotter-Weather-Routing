@@ -1,7 +1,9 @@
 // Shared e2e helpers (plan T9): the screen matrix (phone 390 + computer 1280, light + dark), trip links, a console
 // sweep that fails any test whose page logged an error or a failed request, and a way to rewrite the real plan reply
 // (fixture mode) for the cases the recorded fixture cannot produce (2 routes, No Travel everywhere, drive timing).
+import { basename } from 'node:path';
 import { test as base, expect, type Page, type Route as PwRoute } from '@playwright/test';
+import { consoleSweep } from './console-sweep';
 
 export const WIDTHS = { phone: { width: 390, height: 844 }, computer: { width: 1280, height: 800 } } as const;
 export type Width = keyof typeof WIDTHS;
@@ -37,8 +39,14 @@ type Sweep = {
   expect: (pattern: RegExp) => void;
 };
 
+/** The feature slug (.claude/FEATURES.md) each spec file walks, for its console_sweep manifest row. */
+const SLUG_BY_SPEC: Record<string, string> = { 'trip.spec.ts': 'route-map-ui', 'drive.spec.ts': 'route-map-ui', 'smoothness.spec.ts': 'corridor-heatmap' };
+
 export const test = base.extend<{ sweep: Sweep }>({
-  sweep: [async ({ page }, use) => {
+  sweep: [async ({ page }, use, testInfo) => {
+    // The plugin's recorder writes one console_sweep row per test to e2e/.shots/manifest.json (evidence);
+    // the checks below fail the test on any error it did not declare.
+    const record = consoleSweep(page, { slug: SLUG_BY_SPEC[basename(testInfo.file)] ?? 'route-map-ui' });
     const allowed: RegExp[] = [];
     const sweep: Sweep = { problems: [], expect: (p) => { allowed.push(p); } };
     page.on('console', (m) => { if (m.type() === 'error') sweep.problems.push(`console: ${m.text()}`); });
@@ -48,6 +56,7 @@ export const test = base.extend<{ sweep: Sweep }>({
       if (!/ERR_ABORTED|NS_BINDING_ABORTED|cancelled/i.test(why)) sweep.problems.push(`requestfailed: ${r.url()} ${why}`);
     });
     await use(sweep);
+    await record.flush();
     const unexpected = sweep.problems.filter((p) => !allowed.some((a) => a.test(p)));
     expect(unexpected, 'console sweep: errors and failed requests').toEqual([]);
   }, { auto: true }],

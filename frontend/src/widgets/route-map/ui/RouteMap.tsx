@@ -160,14 +160,20 @@ export default function RouteMap({
   }, [mapReady, showHeat, heat, layout, canvas, soft, mode, paint]);
   useEffect(() => { drawn.current = ''; }, [canvas]);
 
-  // Drive mode: start following as soon as the control is ready (its support check is asynchronous, so trigger()
-  // answers false until then; a few frames of retries cover it). Unmounting the control stops the watch.
+  // Drive mode: start following as soon as the control is ready. Its support check is asynchronous and MapLibre
+  // enables the control's button when it finishes; triggering before that only logs a warning, so wait for the
+  // enabled button (a few frames), then trigger once. Unmounting the control stops the watch.
   const geoRef = useRef<GeolocateControlInstance>(null);
+  const quietIcons = useRef<unknown>(null);
   const driving = !!drive;
   useEffect(() => {
     if (!driving || !mapReady) return;
     let tries = 0, frame = 0;
-    const go = () => { if (!geoRef.current?.trigger() && tries++ < 120) frame = requestAnimationFrame(go); };
+    const ready = () => !!mapRef.current?.getContainer().querySelector('.maplibregl-ctrl-geolocate:not([disabled])');
+    const go = () => {
+      if (ready() || tries++ >= 120) { geoRef.current?.trigger(); return; }
+      frame = requestAnimationFrame(go);
+    };
     go();
     return () => cancelAnimationFrame(frame);
   }, [driving, mapReady]);
@@ -196,6 +202,18 @@ export default function RouteMap({
         attributionControl={{ compact: true }}
         interactiveLayerIds={['route-lines-other', 'route-lines-selected']}
         onClick={(e) => { const id = e.features?.[0]?.properties?.routeId; if (typeof id === 'string') onSelect(id); }}
+        onStyleData={(e) => {
+          // OpenFreeMap's style names a few POI icons (e.g. "circle-11") its sprite lacks; MapLibre draws nothing
+          // for them and warns. MapLibre's missing-image resolver registers an empty image under that name, which
+          // keeps the same look without the warning. Set on the first style data (icons are asked for before
+          // "load"), once per map; the map keeps it across the light/dark style swap.
+          const map = e.target;
+          if (quietIcons.current === map) return;
+          quietIcons.current = map;
+          map.setMissingStyleImageResolver(async (id: string) => {
+            if (!map.hasImage(id)) map.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) });
+          });
+        }}
         onLoad={(e) => { setMapReady(true); if (bounds) e.target.fitBounds(bounds, { padding: fitPadding(), duration: 0, maxZoom: 9 }); }}
         cursor="default"
         reuseMaps
