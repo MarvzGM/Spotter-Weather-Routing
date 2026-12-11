@@ -62,13 +62,13 @@ parse and lint unchanged):**
 ## WIP
 
 ### corridor-heatmap: corridor-heatmap  [STATUS: WIP]  [OWNER: full-stack]
-- Paths: backend/routing/services/heatmap.py,frontend/src/features/heatmap/
-- Tests: backend/tests/test_heatmap.py,frontend/e2e/trip.spec.ts
+- Paths: backend/routing/services/heatmap.py,frontend/src/entities/trip/model/heatmap.ts,frontend/src/widgets/route-map/
+- Tests: backend/tests/test_heatmap.py,frontend/e2e/trip.spec.ts,frontend/e2e/smoothness.spec.ts
 - Summary: Corridor weather-risk heatmap with 0-48 h slider and departure advisor
 
 ### route-map-ui: route-map-ui  [STATUS: WIP]  [OWNER: full-stack]
 - Paths: frontend/src/
-- Tests: frontend/e2e/trip.spec.ts
+- Tests: frontend/e2e/trip.spec.ts,frontend/e2e/drive.spec.ts,frontend/e2e/smoothness.spec.ts
 - Summary: Trip form, map with routes and checkpoints, route cards and recommendation
 
 ### trip-planning-api: trip-planning-api  [STATUS: WIP]  [OWNER: full-stack]

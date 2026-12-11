@@ -193,12 +193,19 @@ test.describe('computer 1280 · light', () => {
     await expect(compare.locator('[data-part="fewer-routes"]')).toHaveText('Only two truck routes exist between these places.');
   });
 
-  test('Share copies a /trip link that re-plans the same trip, and a reload re-plans it again', async ({ page, context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  test('Share copies a /trip link that re-plans the same trip, and a reload re-plans it again', async ({ page, context, browserName }) => {
+    // Clipboard permissions exist only in Chromium; WebKit allows a copy from a tap. The copied text is read from a
+    // wrapper around writeText (the real copy still happens), so every browser is checked the same way.
+    if (browserName === 'chromium') await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.addInitScript(() => {
+      const clip = navigator.clipboard;
+      const write = clip.writeText.bind(clip);
+      clip.writeText = (text: string) => { (window as unknown as { __copied: string }).__copied = text; return write(text); };
+    });
     await openPlanned(page, tripQuery({ to: DENVER }));
     await page.getByRole('button', { name: 'Share' }).click();
     await expect(page.getByRole('status').filter({ hasText: 'Link copied' })).toBeVisible();
-    const link = await page.evaluate(() => navigator.clipboard.readText());
+    const link = await page.evaluate(() => (window as unknown as { __copied: string }).__copied);
     expect(new URL(link).pathname).toBe('/trip');
     expect(new URL(link).searchParams.get('to')).toBe('Denver, CO');
 
