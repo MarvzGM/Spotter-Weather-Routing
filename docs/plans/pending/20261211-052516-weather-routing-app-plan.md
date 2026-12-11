@@ -342,5 +342,6 @@ RETIRED: "only repositories import the ORM model"
 
 - T1 done — 7f86343 (backend scaffold, risk.py + recommend.py; `uv run pytest`: 70 passed)
 - T2 done — 5881c92 (sampling.py, hos.py, geo.py; coast-to-coast grid 0.5°, 369 cells ≤ 400; `uv run pytest`: 106 passed)
+- T3 done — aee9e42 (adapters + fixtures recorded live 2026-12-11; `uv run pytest`: 141 passed). Found while building: Incident Details resolves only the full id `TTI-907082b2-…-` + the route section's `eventId` (the bare event id returns null), so `parse_sections` returns full ids (61 characters, inside T4's 100-character format check). TomTom's no-route answer is HTTP 400 with `detailedError.code` NO_ROUTE_FOUND (fixture `route_honolulu_chicago`). Place-search text is now percent-encoded as one path segment; before the fix a `?` in the text could add query parameters to the TomTom call (test `test_place_search_text_stays_inside_the_path_segment`). Three small shared modules beyond the Create list: `routing/errors.py` (typed errors), `adapters/http.py` (the one GET helper), `adapters/fixture_transport.py` (PROVIDER_MODE=fixture).
 
 ## Sign-off
