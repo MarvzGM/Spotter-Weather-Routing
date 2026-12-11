@@ -40,7 +40,7 @@ Regions (side-by-side from 900 px wide: left panel 400 px + map; under 900 px, u
    popup with the same facts as the list), origin/destination pins, legend.
 7. **Heatmap layer + time slider** (map overlay, bottom) — toggle "Weather risk heatmap"; slider 0–48 h after departure
    with play/pause, label "Fri 14:00 (+6 h)"; the truck's position on the SELECTED route at that hour as a marker (interpolated between checkpoint ETAs; pinned at the destination once the hour passes arrival). Trips longer than 48 h: the slider runs to arrival + 2 h, capped at the forecast horizon.
-8. **Share** button (after a plan) — copies `/trip/<id>`.
+8. **Share** button (after a plan) — copies a `/trip?…` link carrying the trip's inputs (about 200 characters; nothing is saved).
 
 States: **empty** (form + map of the US, hint "Plan a trip to compare routes"); **loading** (button spinner, skeleton
 cards, map keeps showing; step messages "Finding truck routes… → Checking the weather… → Scoring risk…" (counts are unknown before the reply)); **error** (inline field errors; banner
@@ -48,10 +48,11 @@ for provider trouble with Retry: "Weather service is busy — try again in a min
 found 2 truck routes for this trip"); **all routes have No Travel** (red banner, least-bad route marked, "Consider a
 later departure"); **rate limited** ("Too many plans — wait a minute").
 
-### S2 — Shared trip (`/trip/<id>`)
+### S2 — Shared trip (`/trip?…`)
 
-Same layout as S1, read-only: form shown as a summary line ("Chicago → Denver · Fri 08:00 · 38,000 lb"), a "Planned on
-… with the forecast from …" note, "Plan a new trip" button. States: loading, not found (404 page with link home).
+Same layout as S1, read-only: form shown as a summary line ("Chicago → Denver · Fri 08:00 · 38,000 lb"), a the page re-plans
+live from the link's inputs with the current forecast (departure moved to now, with a one-line note, when it has
+passed), "Plan a new trip" button. States: loading, not valid (a bad or missing field: plain words + link home).
 
 ### S3 — How risk is scored (dialog)
 
@@ -117,7 +118,7 @@ Browser (React + TS + MUI + MapLibre GL (OpenFreeMap vector tiles), Vite build, 
    ▼
 Django + DRF (Vercel Python function)
    api/        serializers (input shape) · views · one exception handler · AtomicRateThrottle
-   services/   trip_planner · heatmap · departure_advisor        (use cases; get adapters/repos passed in)
+   services/   trip_planner · heatmap · departure_advisor        (use cases; get adapters passed in)
    domain/     risk · recommend · sampling · hos · geo            (pure, no I/O, unit-tested)
    adapters/   tomtom (routes, search) · openmeteo (hourly, batched) · cache (Redis/local)
    │                 │                    │                  │
@@ -134,7 +135,7 @@ adapters touch the network; the backend stores nothing (no database, owner 2026-
 - `GET /api/geocode?q=Chic` → `[{label, lat, lon}]` (≤ 5, cached 1 day, 60/min/IP).
 - `GET /api/health` → `200 {status:"ok"}` (no provider call). Every answer carries `X-Request-Id`; the frontend's one client turns each call into `{ok,data}` or `{ok,error}` with the `request_id` (Parking App pattern): `RequestIdMiddleware` sets `X-Request-Id`, the one `exception_handler` copies it into error bodies, and the client (`makeApi`) reads it; `readError` shows its first 8 characters.
 - `POST /api/trips` body `{origin:{label,lat,lon}, destination:{…}, departure:"2026-12-12T08:00-06:00",
-  load_lb:38000, interval_mi:25, hos:true}` → `201 {id, inputs, routes:[{id, name, distance_mi, drive_s, arrival,
+  load_lb:38000, interval_mi:25, hos:true}` → `200 {inputs, routes:[{id, name, distance_mi, drive_s, arrival,
   miles_by_level{…}, avg_risk, flags[], geometry(simplified), checkpoints:[{mile, lat, lon, eta, tz, cell, gust_mph,
   wind_mph, rain_in_hr, snow_in_hr, level, reasons[]}]}], recommended_id, reason, advisor{offset_h, level,
   miles_avoided}|null, checkpoint_hours{start, hours, cells:[[lat,lon]], data:[base64 per cell]}, heatmap{cell_deg, cells:[[lat,lon]], start, hours, frames:[base64]}, notes:[{code,message}],
@@ -182,8 +183,8 @@ and cached; every JS chunk < 500 KB except the MapLibre library and worker chunk
 
 Input-shape validation in serializers; route-dependent rules as typed service errors; atomic rate limits; HSTS, nosniff,
 frame-ancestors none, CSP (`default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'` for MUI/Emotion,
-`connect-src`/`img-src` + `worker-src blob:` for tiles.openfreemap.org); DEBUG off; keys only in env; no accounts by design; trip ids are
-unguessable UUIDs; outbound hosts fixed.
+`connect-src`/`img-src` + `worker-src blob:` for tiles.openfreemap.org); DEBUG off; keys only in env; no accounts by design; nothing is
+saved (no trip ids); outbound hosts fixed.
 
 ## 10. Open questions for the owner
 
