@@ -24,7 +24,10 @@ Regions (side-by-side from 900 px wide: left panel 400 px + map; under 900 px, u
 
 1. **Header bar** — app name, light/dark toggle, "How risk is scored" link (opens S3).
 2. **Trip form** (panel, top) — Origin, Destination (autocomplete, US only — owner 2026-12-11; picks a place with lat/lon), Departure date + time
-   (browser time zone shown), Load weight (lb), Checkpoint spacing (10 / 25 / 50 mi segmented control, default 25),
+   (browser time zone shown). **Place suggestions look like Apple/Google Maps (owner, 2026-12-11):** a list under the
+   field, each row = round icon tile (pin for an address or place, buildings for a city) + the name with the typed
+   letters in bold + the address or "State, United States" in grey below; up to 5 rows; "No places found in the US"
+   when none. Load weight (lb), Checkpoint spacing (10 / 25 / 50 mi segmented control, default 25),
    "Include driver breaks (HOS)" switch, **Plan routes** button.
 3. **Recommendation banner** (panel, after a plan) — recommended route name, one-line reason, and the "Leave later?" tip
    when a later start lowers risk ("Leave 4 h later: avoids 38 High-risk miles").
@@ -178,7 +181,7 @@ unguessable UUIDs; outbound hosts fixed.
 
 1. Look: accent colour and corner shape (asked at the look step). UI library decided: MUI (owner, 2026-12-11).
 2. Layout option (5 options next, side by side).
-3. Shared trip opened after its departure: not answered yet — default (author's call) shows the saved result with
+3. Shared trip opened after its departure: **decided (owner, 2026-12-11)** — show the saved result with
    "Forecast is from {date}; plan again for current weather", no new provider calls.
 
 ## 11. Check first (unverified claims from the gap-hunt — each a task before the build depends on it)

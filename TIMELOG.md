@@ -10,3 +10,5 @@ Git commit times back each row.
 | 2026-12-11 | 04:41 | 05:04 | 0.4 | Accounts: Vercel (Hobby), TomTom (key tested: 3 truck routes Chicago→Denver), Neon Postgres + Upstash Redis free tiers in US East via Vercel | 1.2 |
 | 2026-12-11 | 05:04 | 06:42 | 1.6 | Plan draft + review round 1; architecture talk (Django layers, FSD front end); read Parking App design process; published architecture diagram page; design approach approved (MUI + one token file) | 2.8 |
 | 2026-12-11 | 06:42 | 08:42 | 2.0 | Design reads + owner decisions; tokens registered; goal/priority with owner; tool research + GitHub issue vetting + lessons; real TomTom routes; 5 maps-app layout options with real map, checked and published | 4.8 |
+| 2026-12-11 | 08:42 | 09:05 | 0.4 | Options rebuild + compare page; one-glance route summary, tolls and road-problem chip added to the design; handoff | 5.2 |
+| 2026-12-11 | 09:05 | 09:24 | 0.3 | Project design canvas: planner prototype for phone + desktop (all states, layers, heatmap slider, compare, GPS, shared trip, risk rules, maps-style place suggestions), checked live in both themes | 5.5 |
