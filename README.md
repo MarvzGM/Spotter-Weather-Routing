@@ -5,7 +5,7 @@ the weather at each point along every route **at the hour the truck will actuall
 brief's rules, recommends the safest route and shows everything on a map, with a weather heatmap you can move through
 the next 48 hours.
 
-**Live app:** _link added after the Vercel deploy_ · **Architecture page (diagrams):** [`docs/architecture/index.html`](docs/architecture/index.html)
+**Live app:** https://spotter-weather-routing-six.vercel.app · **Architecture page (diagrams):** [`docs/architecture/index.html`](docs/architecture/index.html)
 
 ## What it does
 
