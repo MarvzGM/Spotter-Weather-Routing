@@ -47,13 +47,11 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-function driveMap() {
-  return render(
-    <RouteMap routes={[]} recommendedId={null} selectedId={null} onSelect={() => undefined} mode="light"
-      fitPadding={() => ({ top: 0, right: 0, bottom: 0, left: 0 })}
-      drive={{ you: null, onPosition: () => undefined, onLocationError: () => undefined }} />,
-  );
-}
+const driving = {
+  routes: [], recommendedId: null, selectedId: null, onSelect: () => undefined, mode: 'light' as const,
+  fitPadding: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
+  drive: { you: null, onPosition: () => undefined, onLocationError: () => undefined },
+};
 
 describe('RouteMap drive start', () => {
   it('waits for MapLibre to enable the location button, then triggers once', () => {
@@ -61,7 +59,7 @@ describe('RouteMap drive start', () => {
     button.className = 'maplibregl-ctrl-geolocate';
     button.disabled = true;
     fake.container!.appendChild(button);
-    driveMap();
+    render(<RouteMap {...driving} />);
     runFrames(10);
     expect(fake.trigger).not.toHaveBeenCalled();
     button.disabled = false;
@@ -72,7 +70,7 @@ describe('RouteMap drive start', () => {
   });
 
   it('still triggers once if the button never turns up (about two seconds of frames)', () => {
-    driveMap();
+    render(<RouteMap {...driving} />);
     runFrames(119);
     expect(fake.trigger).not.toHaveBeenCalled();
     runFrames(3);

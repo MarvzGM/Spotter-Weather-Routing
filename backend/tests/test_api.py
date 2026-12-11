@@ -367,11 +367,11 @@ def test_only_json_bodies_are_accepted(api):
 
 
 def test_allowed_hosts_add_vercels_own_hostnames_only_on_vercel():
-    from config.settings import allowed_hosts
+    from config import settings
 
-    local = allowed_hosts({"DJANGO_ALLOWED_HOSTS": "localhost,127.0.0.1"})
+    local = settings.allowed_hosts({"DJANGO_ALLOWED_HOSTS": "localhost,127.0.0.1"})
     assert local == ["localhost", "127.0.0.1"]
-    on_vercel = allowed_hosts({
+    on_vercel = settings.allowed_hosts({
         "VERCEL": "1",
         "VERCEL_URL": "spotter-abc123.vercel.app",
         "VERCEL_BRANCH_URL": "spotter-git-main.vercel.app",
@@ -379,5 +379,5 @@ def test_allowed_hosts_add_vercels_own_hostnames_only_on_vercel():
     })
     assert on_vercel == ["localhost", "127.0.0.1", "spotter-abc123.vercel.app", "spotter-git-main.vercel.app", "spotter.vercel.app"]
     # Vercel's names are ignored off Vercel, and an empty one adds nothing.
-    assert allowed_hosts({"VERCEL_URL": "x.vercel.app"}) == ["localhost", "127.0.0.1"]
-    assert allowed_hosts({"VERCEL": "1", "VERCEL_URL": ""}) == ["localhost", "127.0.0.1"]
+    assert settings.allowed_hosts({"VERCEL_URL": "x.vercel.app"}) == ["localhost", "127.0.0.1"]
+    assert settings.allowed_hosts({"VERCEL": "1", "VERCEL_URL": ""}) == ["localhost", "127.0.0.1"]
