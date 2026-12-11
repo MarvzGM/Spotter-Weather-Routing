@@ -133,6 +133,7 @@ adapters touch the network; only the repository touches the ORM. Keys live only 
 ## 5. API contract
 
 - `GET /api/geocode?q=Chic` → `[{label, lat, lon}]` (≤ 5, cached 1 day, 60/min/IP).
+- `GET /api/health` → `200 {status:"ok"}` (no provider call). Every answer carries `X-Request-Id`; the frontend's one client turns each call into `{ok,data}` or `{ok,error}` with the `request_id` (Parking App pattern): `RequestIdMiddleware` sets `X-Request-Id`, the one `exception_handler` copies it into error bodies, and the client (`makeApi`) reads it; `readError` shows its first 8 characters.
 - `POST /api/trips` body `{origin:{label,lat,lon}, destination:{…}, departure:"2026-12-12T08:00-06:00",
   load_lb:38000, interval_mi:25, hos:true}` → `201 {id, inputs, routes:[{id, name, distance_mi, drive_s, arrival,
   miles_by_level{…}, avg_risk, flags[], geometry(simplified), checkpoints:[{mile, lat, lon, eta, tz, gust_mph,
