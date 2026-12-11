@@ -140,14 +140,16 @@ adapters touch the network; only the repository touches the ORM. Keys live only 
   wind_mph, rain_in_hr, snow_in_hr, level, reasons[]}]}], recommended_id, reason, advisor{offset_h, level,
   miles_avoided}|null, heatmap{cell_deg, cells:[[lat,lon]], start, hours, frames:[base64]}, notes:[{code,message}],
   planned_at, forecast_at}`. Levels are snake_case (`low`…`no_travel`); heatmap bytes 0–4 = low…no_travel (low drawn
-  clear); geometry `[[lat,lon]]` ~500 points; `reasons[]` are ready-to-show strings. One error envelope
+  clear), byte 5 = no forecast (drawn grey-hatched, never as low); geometry `[[lat,lon]]` ~500 points; `reasons[]` are ready-to-show strings. One error envelope
   `{code, message, fields?, retry_after?, request_id}` (request id also in the `X-Request-Id` header): 400 field errors (`HorizonExceeded` on `departure`), 429 with `retry_after`,
   502/503 typed provider errors (a provider timeout maps to 502). 10/min/IP in production.
 - `GET /api/rules` → the threshold table and load rules from `domain/risk.py`, so the S3 dialog and the logic share one source.
 - Request budget: Vercel `maxDuration` set and one overall deadline in `trip_planner`; the heatmap may move to a second,
   lazy request if the measured reply is too slow or large.
-- Weather cache key = (0.1° cell, model run hour, requested hour window) — or whole-day series per cell — so two
-  departures sharing a cell never get missing hours (test this). Throttle counts go through Django's cache API.
+- Weather: one 0.25° grid for snapping, caching and the heatmap; Open-Meteo asked in GMT with UTC hours (display zone per
+  checkpoint from `timezonefinder`); cache key = (cell, model run hour), each entry storing the UTC hours it holds, so a
+  hit missing any needed hour fetches only those (two departures sharing a cell — test this). At most 400 de-duplicated
+  locations per plan, in batches of 100. Throttle counts go through Django's cache API.
 - Composition root `backend/routing/wiring.py` builds the adapters and hands them to the services.
 - `GET /api/trips/<uuid>` → the same body from the saved snapshot; 404 when unknown.
 
@@ -163,7 +165,7 @@ All columns NOT NULL; CHECK `interval_mi IN (10,25,50)` and a load range; index 
 
 As in the build plan draft (`docs/plans/pending/20261211-052516-weather-routing-app-plan.md`, "Interpretation
 choices" 1–13): half-open thresholds, gusts for wind, rain + showers, worst-of then load rules, segment miles, ranking
-No-Travel → Severe → High → average → time, HOS breaks, departure ≤ now + 13 days, gross weight = load + 35,000 lb tare
+No-Travel → Severe → High → average → time, HOS breaks, departure ≤ now + 12 days (arrival hour must have a forecast), gross weight = load + 35,000 lb tare
 for TomTom, time zones.
 
 ## 8. Performance (40% of the grade is UI smoothness)
