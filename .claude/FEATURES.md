@@ -46,18 +46,7 @@ parse and lint unchanged):**
 
 ## Shipped
 
-<!-- Add an H3 entry per shipped feature. Example (delete the comment marker
-     when you populate the first real entry):
-
-### auth: Sign-in / Sign-out  [STATUS: Shipped]  [OWNER: full-stack]
-- Paths: frontend/src/features/auth/, cloudflare/server/services/auth.ts
-- Tests: TEST_CASES.md#auth-login, frontend/tests/auth.spec.ts
-- Routes: /login, /signup
-- Auth: public
-- Depends-on:
-- Since: 2026-04-01   Shipped: 2026-04-05   Archived: —
-- Summary: Email + password sign-in via Supabase Auth, sign-out clears session.
--->
+<!-- Add an H3 entry per shipped feature (format in the template at the top of this file). -->
 
 ## WIP
 
