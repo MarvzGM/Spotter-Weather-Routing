@@ -4,7 +4,8 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 export const DEV_PORT = 5173;
-export const API_TARGET = 'http://127.0.0.1:8000';
+/** Where /api goes in dev and preview; API_TARGET in the environment points it elsewhere (e.g. a live-mode server). */
+export const API_TARGET = process.env.API_TARGET || 'http://127.0.0.1:8000';
 
 export default defineConfig({
   plugins: [react()],
