@@ -81,5 +81,6 @@
     "enforced": true,
     "baseline": 649,
     "allowlist": []
-  }
+  },
+  "e2e_dir": "frontend/e2e"
 }
