@@ -263,7 +263,19 @@ def test_worst_case_checkpoint_hours_encode_under_half_a_megabyte():
 # --- throttle, keyed per client IP ------------------------------------------------------------
 
 
-def test_the_11th_plan_in_a_minute_from_one_ip_is_429_with_retry_after(settings):
+@pytest.fixture
+def one_throttle_window(monkeypatch):
+    """The throttle counts in fixed clock windows (one per minute for "N/min"). A test's requests take real time,
+    so on a real clock they can straddle a window edge and start a fresh count; pin the throttle's clock inside one
+    window so the count is what the test sent."""
+    from types import SimpleNamespace
+
+    from routing.api import throttles
+
+    monkeypatch.setattr(throttles, "time", SimpleNamespace(time=lambda: 1_800_000_030.0))
+
+
+def test_the_11th_plan_in_a_minute_from_one_ip_is_429_with_retry_after(settings, one_throttle_window):
     settings.THROTTLE_PLAN = "10/min"
     a, b = APIClient(REMOTE_ADDR="198.51.100.1"), APIClient(REMOTE_ADDR="198.51.100.2")
     codes = [a.post("/api/trips", _body(), format="json").status_code for _ in range(11)]
@@ -273,7 +285,7 @@ def test_the_11th_plan_in_a_minute_from_one_ip_is_429_with_retry_after(settings)
     assert b.post("/api/trips", _body(), format="json").status_code == 200  # another IP is not blocked
 
 
-def test_behind_the_trusted_proxy_the_throttle_keys_on_the_real_client_ip(settings):
+def test_behind_the_trusted_proxy_the_throttle_keys_on_the_real_client_ip(settings, one_throttle_window):
     settings.THROTTLE_PLAN = "2/min"
     settings.TRUSTED_PROXY = True
     proxy = APIClient(REMOTE_ADDR="10.0.0.1")
@@ -283,7 +295,7 @@ def test_behind_the_trusted_proxy_the_throttle_keys_on_the_real_client_ip(settin
     assert proxy.post("/api/trips", _body(), format="json", HTTP_X_REAL_IP="198.51.100.10").status_code == 200
 
 
-def test_without_the_trusted_proxy_a_forwarded_header_cannot_dodge_the_throttle(settings):
+def test_without_the_trusted_proxy_a_forwarded_header_cannot_dodge_the_throttle(settings, one_throttle_window):
     settings.THROTTLE_PLAN = "2/min"
     settings.TRUSTED_PROXY = False
     c = APIClient(REMOTE_ADDR="198.51.100.20")
