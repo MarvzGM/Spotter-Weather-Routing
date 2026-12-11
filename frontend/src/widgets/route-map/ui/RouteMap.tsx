@@ -13,6 +13,7 @@ import {
   routeLegs, routeTags, trafficOf, type Heatmap, type Level, type Route, type Traffic,
 } from '../../../entities/trip';
 import { SOFTEN, drawFrame, hatchTile, heatLayout } from '../model/heatCanvas';
+import { isOfflineFetchError } from '../model/mapErrors';
 
 // MapLibre 6 looks for its worker next to its own module; a bundle moves that module, so the build emits the worker
 // as its own same-origin file and MapLibre is told where it is (CSP: worker-src 'self'). MapLibre itself is loaded
@@ -214,6 +215,7 @@ export default function RouteMap({
             if (!map.hasImage(id)) map.addImage(id, { width: 1, height: 1, data: new Uint8Array(4) });
           });
         }}
+        onError={(e) => { if (!isOfflineFetchError(e.error, navigator.onLine)) console.error(e.error); }}
         onLoad={(e) => { setMapReady(true); if (bounds) e.target.fitBounds(bounds, { padding: fitPadding(), duration: 0, maxZoom: 9 }); }}
         cursor="default"
         reuseMaps
