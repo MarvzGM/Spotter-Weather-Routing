@@ -106,6 +106,24 @@ describe('planning', () => {
     expect(calls.filter((c) => c.method === 'POST')).toHaveLength(0);
   });
 
+  it('keeps the Plan button still when leaving a field by pressing Plan (no blur error moves it mid-click)', async () => {
+    render(<TripForm onPlanned={vi.fn()} now={NOW} />);
+    const load = screen.getByLabelText('Load weight (lb)');
+    const plan = screen.getByRole('button', { name: 'Plan trip' });
+    fireEvent.change(load, { target: { value: '99000' } });
+    fireEvent.pointerDown(plan);
+    fireEvent.blur(load);
+    expect(screen.queryByText('Load must be 1,000–80,000 lb.')).toBeNull();
+    fireEvent.pointerUp(plan);
+    fireEvent.click(plan);
+    expect(await screen.findByText('Pick a start from the list.')).toBeTruthy();
+    expect(screen.getByText('Load must be 1,000–80,000 lb.')).toBeTruthy();
+    // Leaving the field any other way still shows its error at once.
+    fireEvent.change(load, { target: { value: '500' } });
+    fireEvent.blur(load);
+    expect(screen.getByText('Load must be 1,000–80,000 lb.')).toBeTruthy();
+  });
+
   it('refuses the same place as start and destination, in the form', async () => {
     render(<TripForm onPlanned={vi.fn()} now={NOW} />);
     await pick('From', 'Chi', /^Chicago/);

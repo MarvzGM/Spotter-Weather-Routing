@@ -1,7 +1,7 @@
 // The trip form card (plan T6; part 5 of approved-IndexPhone / approved-IndexDesktop): From, To, Leave on + At,
 // Load weight, Checkpoint every, driver breaks, the Plan button, a failure alert with Retry, and a loading line.
 // Errors show after the first Plan press (or after leaving a field once it was touched), never while typing.
-import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type PointerEvent } from 'react';
 import { zoneShortName, fromLocalFields } from '../../../shared/lib';
 import { AlertLine, Button, Card, Field, Segment, Switch } from '../../../shared/ui';
 import { INTERVALS, type PlanReply, type TripField, type TripRequest } from '../../../entities/trip';
@@ -32,7 +32,19 @@ export function TripForm({ initial = null, autoPlan = false, onPlanned, now = ()
   const zone = useMemo(() => zoneShortName(fromLocalFields(draft.date, draft.time) ?? now()), [draft.date, draft.time, now]);
 
   const edit = (patch: Partial<Draft>) => { setDraft((d) => ({ ...d, ...patch })); if (failure) clearFailure(); };
-  const touch = (f: TripField) => setShown((s) => (s.has(f) ? s : new Set(s).add(f)));
+  // Pressing Plan blurs the field first; an error shown on that blur would push the button down before the
+  // press ends, and the click would miss it. Plan shows every error itself, so skip the blur's while pressed.
+  const pressingPlan = useRef(false);
+  const touch = (f: TripField) => {
+    if (pressingPlan.current) return;
+    setShown((s) => (s.has(f) ? s : new Set(s).add(f)));
+  };
+  const onPointerDownCapture = (e: PointerEvent) => {
+    if (!(e.target as Element).closest('button[type="submit"]')) return;
+    pressingPlan.current = true;
+    window.addEventListener('pointerup', () => { pressingPlan.current = false; }, { once: true, capture: true });
+    window.addEventListener('pointercancel', () => { pressingPlan.current = false; }, { once: true, capture: true });
+  };
 
   async function submit(event?: FormEvent) {
     event?.preventDefault();
@@ -55,7 +67,7 @@ export function TripForm({ initial = null, autoPlan = false, onPlanned, now = ()
 
   return (
     <Card label="Plan a trip" part="trip-form">
-      <form className="ui-form" noValidate onSubmit={submit}>
+      <form className="ui-form" noValidate onSubmit={submit} onPointerDownCapture={onPointerDownCapture}>
         <h2 className="ui-card-title">Plan a trip</h2>
         <PlacePicker label="From" part="from" value={draft.origin} error={errorFor('origin')}
           onChange={(origin) => edit({ origin })} />
