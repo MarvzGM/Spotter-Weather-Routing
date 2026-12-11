@@ -149,6 +149,8 @@ they did not expect.
   so.
 - **No database:** a share link holds the trip's inputs, not its result. Each open plans again with the current
   forecast, so it counts against the same limits (free within the 30-minute cache).
+- Lighthouse on the live site: 96 on desktop, 48 on its simulated slow phone, where the map library's start-up
+  (about 2.8 s of script time) dominates. Loading the map after the form is usable is the next speed step.
 - Routes are as good as TomTom's truck data; the app does not check bridge heights or hazmat rules.
 
 ## Time spent
