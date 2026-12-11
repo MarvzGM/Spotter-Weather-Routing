@@ -120,6 +120,14 @@
   --line-thin:0.0625rem;                   /* hairline border */
   --map-water:var(--km-neutral-4);         --map-land:var(--km-neutral-2);
   --map-road:var(--km-neutral-8);
+  /* traffic roles (bubbles only; route LINES carry weather risk) */
+  --traffic-free:var(--km-green-9);        --traffic-slow:var(--km-amber-9);
+  --traffic-heavy:var(--km-red-9);
+  /* depth (Parking App look): raised surfaces, soft layered shadows, tinted icon tiles */
+  --surface-raised:var(--km-neutral-1);    --surface-sunken:var(--km-neutral-3);
+  --shadow-float:0 0.125rem 0.375rem -0.0625rem rgba(17,24,28,.10), 0 0.75rem 2rem -0.5rem rgba(17,24,28,.22);
+  --tint-accent:color-mix(in srgb, var(--accent) 14%, transparent);
+  --font-weight-bold:700; --font-weight-medium:550;
 }
 
 /* Dark theme — override SEMANTIC roles only (never primitives, never components);
@@ -142,6 +150,10 @@
   --risk-notravel:var(--km-risk-notravel-d);
   --map-water:var(--km-dark-1);            --map-land:var(--km-dark-2);
   --map-road:var(--km-neutral-11);
+  --surface-raised:var(--km-dark-2);       --surface-sunken:var(--km-dark-1);
+  --shadow-float:0 0.125rem 0.375rem -0.0625rem rgba(0,0,0,.45), 0 0.75rem 2rem -0.5rem rgba(0,0,0,.6);
+  --traffic-free:var(--km-risk-low-d);     --traffic-slow:var(--km-risk-moderate-d);
+  --traffic-heavy:var(--km-risk-severe-d);
 }
 
 /* ── TIER 3 — COMPONENT (deviations only → semantic, never a primitive) ── */
