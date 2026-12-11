@@ -364,3 +364,20 @@ def test_security_headers_are_set(api):
 def test_only_json_bodies_are_accepted(api):
     r = api.post("/api/trips", "origin=x", content_type="application/x-www-form-urlencoded")
     assert r.status_code == 415
+
+
+def test_allowed_hosts_add_vercels_own_hostnames_only_on_vercel():
+    from config.settings import allowed_hosts
+
+    local = allowed_hosts({"DJANGO_ALLOWED_HOSTS": "localhost,127.0.0.1"})
+    assert local == ["localhost", "127.0.0.1"]
+    on_vercel = allowed_hosts({
+        "VERCEL": "1",
+        "VERCEL_URL": "spotter-abc123.vercel.app",
+        "VERCEL_BRANCH_URL": "spotter-git-main.vercel.app",
+        "VERCEL_PROJECT_PRODUCTION_URL": "spotter.vercel.app",
+    })
+    assert on_vercel == ["localhost", "127.0.0.1", "spotter-abc123.vercel.app", "spotter-git-main.vercel.app", "spotter.vercel.app"]
+    # Vercel's names are ignored off Vercel, and an empty one adds nothing.
+    assert allowed_hosts({"VERCEL_URL": "x.vercel.app"}) == ["localhost", "127.0.0.1"]
+    assert allowed_hosts({"VERCEL": "1", "VERCEL_URL": ""}) == ["localhost", "127.0.0.1"]

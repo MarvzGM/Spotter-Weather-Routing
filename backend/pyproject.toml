@@ -30,3 +30,7 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B"]
 ignore = ["E501", "B905"]  # B905: pairwise zip(x, x[1:]) is deliberately unequal in length
+
+[tool.vercel]
+# No manage.py here, so Vercel is told where the WSGI app is (plan T10).
+entrypoint = "config.wsgi:application"

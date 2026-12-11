@@ -19,7 +19,18 @@ if not SECRET_KEY:
     else:
         raise RuntimeError("DJANGO_SECRET_KEY must be set when DJANGO_DEBUG is off")
 
-ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h]
+def allowed_hosts(env) -> list[str]:
+    """DJANGO_ALLOWED_HOSTS, plus on Vercel the deployment's own hostnames, which Vercel sets itself (plan T10)."""
+    hosts = [h for h in env.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h]
+    if env.get("VERCEL") == "1":
+        for name in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+            host = env.get(name, "")
+            if host and host not in hosts:
+                hosts.append(host)
+    return hosts
+
+
+ALLOWED_HOSTS = allowed_hosts(os.environ)
 
 INSTALLED_APPS = [
     "rest_framework",
