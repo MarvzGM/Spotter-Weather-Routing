@@ -1,5 +1,6 @@
 // The plan reply from POST /api/trips (backend/routing/services/trip_planner.py). Nothing is saved server-side: this
 // reply is the whole result, and the page keeps it in memory.
+import type { Heatmap } from './heatmap';
 import type { TripRequest } from './request';
 import type { Route } from './route';
 
@@ -24,7 +25,7 @@ export interface PlanReply {
   all_no_travel: boolean;
   advisor: Advice | null;
   checkpoint_hours: { start: string; hours: number; cells: Array<[number, number]>; data: string[] };
-  heatmap: { cell_deg: number; cells: Array<[number, number]>; start: string; hours: number; frames: string[] };
+  heatmap: Heatmap;
   notes: Array<{ code: string; message: string }>;
   planned_at: string;
   /** Oldest weather reading used (note r5-f7). */

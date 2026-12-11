@@ -32,5 +32,20 @@
 .map-legend span { display: inline-flex; align-items: center; gap: var(--space-inset-xs); }
 .map-legend i { width: var(--space-inset-sm); height: var(--space-inset-xs); border-radius: var(--radius-pill); }
 
+.map-legend-hatch { background: repeating-linear-gradient(135deg, var(--color-text-muted) 0 var(--line-thin),
+  transparent var(--line-thin) calc(var(--line-thin) * 3)); }
+
+/* The truck at the slider's hour (part 7): a brand dot with a halo ring, moved by the map as a transform only. */
+.map-truck { display: grid; width: calc(var(--tap-min) / 2); height: calc(var(--tap-min) / 2); place-items: center;
+  border-radius: var(--radius-pill); background: var(--color-brand); color: var(--btn-primary-fg);
+  box-shadow: 0 0 0 calc(var(--line-thin) * 3) var(--route-halo), var(--shadow-float); }
+.map-truck .ui-icon { width: 70%; height: 70%; }
+
+/* Weather over time (part 7): play, the 0–48 h range, its label. */
+.time-slider { flex-direction: row; align-items: center; gap: var(--space-gap-sm); padding: var(--space-inset-xs) var(--space-inset-sm); }
+.time-slider .mapbtn { box-shadow: none; flex-shrink: 0; }
+.time-slider input { flex: 1; min-width: 0; min-height: var(--tap-min); accent-color: var(--color-brand); }
+.time-slider b { min-width: calc(var(--tap-min) * 3); font-size: var(--text-small); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 /* Phone: the map is small, so bubbles keep only time and tag (traffic is on the cards). */
 @media (max-width: 47.99rem) { .bub small { display: none; } .bub { justify-content: center; } }

@@ -4,12 +4,15 @@ import './ui/trip.css';
 export { REASON_WORDS, type Advice, type PlanReply, type RankReason } from './model/reply';
 export {
   DEFAULT_INTERVAL, INTERVALS, LOAD_MAX_LB, LOAD_MIN_LB, WORDS, checkParts, checkRequest, decodeQuery, encodeQuery,
-  isInterval, isPlace, parseLoad, startNowIfPassed,
+  isInterval, isPlace, parseLoad, readTripQuery, startNowIfPassed,
   type FieldErrors, type Interval, type Place, type TripField, type TripRequest,
 } from './model/request';
 export {
+  LAST_HOUR, NO_FORECAST_BYTE, byteLevel, decodeFrames, frameTime, hourLabel, type Heatmap,
+} from './model/heatmap';
+export {
   LEVELS, LEVEL_WORD, TRAFFIC_WORD, boundsOf, bubblePoint, fastest, formatDuration, levelColor, levelRuns, loadFact,
-  localDayTime, localTime, problemsText, routeLegs, routeTags, timeVersus, trafficOf, weatherSentence,
+  localDayTime, localTime, mileAt, pointAtMile, problemsText, routeLegs, routeTags, timeVersus, trafficOf, weatherSentence,
   type Checkpoint, type Leg, type Level, type Route, type RouteSummary, type Traffic,
 } from './model/route';
 export { CheckpointList } from './ui/CheckpointList';

@@ -205,6 +205,44 @@ export function routeLegs(r: Route): Leg[] {
   return legs;
 }
 
+/** How far along the route the truck is at `iso` (miles), from the checkpoint ETAs; clamped to start and finish. */
+export function mileAt(r: Route, iso: string): number {
+  const t = Date.parse(iso);
+  const cps = r.checkpoints;
+  if (!cps.length) return 0;
+  if (t <= Date.parse(cps[0]!.eta)) return cps[0]!.mile;
+  for (let i = 1; i < cps.length; i++) {
+    const a = cps[i - 1]!, b = cps[i]!;
+    const ta = Date.parse(a.eta), tb = Date.parse(b.eta);
+    if (t <= tb) return tb > ta ? a.mile + ((b.mile - a.mile) * (t - ta)) / (tb - ta) : b.mile;
+  }
+  return cps[cps.length - 1]!.mile;
+}
+
+/** The [lon, lat] point `mile` miles along the route's line (the line's length is scaled to the route distance). */
+export function pointAtMile(r: Route, mile: number): [number, number] {
+  const g = r.geometry;
+  if (!g.length) return [0, 0];
+  const steps: number[] = [];
+  let total = 0;
+  for (let i = 1; i < g.length; i++) {
+    const d = distanceMiles({ lat: g[i - 1]![0], lon: g[i - 1]![1] }, { lat: g[i]![0], lon: g[i]![1] });
+    steps.push(d);
+    total += d;
+  }
+  let left = Math.max(0, Math.min(r.distance_mi, mile)) * (r.distance_mi > 0 && total > 0 ? total / r.distance_mi : 0);
+  for (let i = 1; i < g.length; i++) {
+    const d = steps[i - 1]!;
+    if (left <= d) {
+      const f = d > 0 ? left / d : 0;
+      return [g[i - 1]![1] + (g[i]![1] - g[i - 1]![1]) * f, g[i - 1]![0] + (g[i]![0] - g[i - 1]![0]) * f];
+    }
+    left -= d;
+  }
+  const end = g[g.length - 1]!;
+  return [end[1], end[0]];
+}
+
 /** Where a route's bubble sits: a point part-way along it, staggered per route so bubbles do not stack. */
 export function bubblePoint(r: Route, index: number): [number, number] {
   const g = r.geometry;

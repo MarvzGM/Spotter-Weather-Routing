@@ -129,3 +129,14 @@ export function checkRequest(r: TripRequest, now: Date): FieldErrors {
     origin: r.origin, destination: r.destination, departure: new Date(r.departure), load: r.load_lb, interval: r.interval_mi,
   }, now);
 }
+
+/**
+ * A trip query (a share link or a reloaded planner) read the way the form reads its fields: shape, then a passed
+ * departure moved to now, then the same rules as the form. `request` is null when any of it fails.
+ */
+export function readTripQuery(search: string, now: Date): { request: TripRequest | null; movedFrom: Date | null } {
+  const asked = decodeQuery(search);
+  if (!asked) return { request: null, movedFrom: null };
+  const { request, movedFrom } = startNowIfPassed(asked, now);
+  return Object.keys(checkRequest(request, now)).length ? { request: null, movedFrom: null } : { request, movedFrom };
+}

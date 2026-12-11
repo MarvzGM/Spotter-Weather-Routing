@@ -4,13 +4,15 @@
 // and every hue stay in one place. Bubbles (time, tag, traffic) select a route; so does tapping its line.
 import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import type { CanvasSource } from 'maplibre-gl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Map, { Layer, Marker, Source, type MapRef } from 'react-map-gl/maplibre';
 import { Icon, Switch } from '../../../shared/ui';
 import {
-  LEVELS, LEVEL_WORD, TRAFFIC_WORD, boundsOf, bubblePoint, formatDuration, routeLegs, routeTags, trafficOf,
-  type Level, type Route, type Traffic,
+  LEVELS, LEVEL_WORD, TRAFFIC_WORD, boundsOf, bubblePoint, formatDuration, frameTime, hourLabel, mileAt, pointAtMile,
+  routeLegs, routeTags, trafficOf, type Heatmap, type Level, type Route, type Traffic,
 } from '../../../entities/trip';
+import { SOFTEN, drawFrame, hatchTile, heatLayout } from '../model/heatCanvas';
 
 // MapLibre 6 looks for its worker next to its own module; a bundle moves that module, so the build emits the worker
 // as its own same-origin file and MapLibre is told where it is (CSP: worker-src 'self'). MapLibre itself is loaded
@@ -27,7 +29,15 @@ export interface RouteMapProps {
   mode: ColorMode;
   /** Space the panels cover right now (read when the routes are fitted), so the routes stay in view. */
   fitPadding: () => { top: number; right: number; bottom: number; left: number };
+  /** The plan's weather frames, decoded once, and the hour shown; null before a plan. */
+  heat?: { heatmap: Heatmap; frames: Uint8Array[]; hour: number } | null;
+  /** "Weather over time (0–48 h)" in Layers. */
+  heatOn?: boolean;
+  onHeatOn?: (on: boolean) => void;
 }
+
+/** The heat sits under the routes as a tint (calm by default), never as solid colour that hides the map. */
+const HEAT_OPACITY = 0.55;
 
 const STYLE: Record<ColorMode, string> = {
   light: 'https://tiles.openfreemap.org/styles/positron',
@@ -52,7 +62,7 @@ function readPaint(mode: ColorMode) {
   };
 }
 
-export default function RouteMap({ routes, recommendedId, selectedId, onSelect, mode, fitPadding }: RouteMapProps) {
+export default function RouteMap({ routes, recommendedId, selectedId, onSelect, mode, fitPadding, heat = null, heatOn = false, onHeatOn }: RouteMapProps) {
   const mapRef = useRef<MapRef>(null);
   const [byTraffic, setByTraffic] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
@@ -75,6 +85,75 @@ export default function RouteMap({ routes, recommendedId, selectedId, onSelect, 
     }),
   }), [routes, selectedId, byTraffic, paint]);
 
+  // Heat layer (T8): one canvas per plan, redrawn only when the hour, the plan or the colours change, then copied to
+  // the map once (the source is paused between redraws, so an idle map does no texture uploads).
+  const heatmap = heat?.heatmap ?? null;
+  const layout = useMemo(() => (heatmap ? heatLayout(heatmap) : null), [heatmap]);
+  const canvas = useMemo(() => {
+    if (!layout) return null;
+    const el = document.createElement('canvas');
+    el.width = layout.width; el.height = layout.height;
+    return el;
+  }, [layout]);
+  const soft = useMemo(() => {
+    if (!layout) return null;
+    const el = document.createElement('canvas');
+    el.width = Math.max(1, Math.ceil(layout.width / SOFTEN)); el.height = Math.max(1, Math.ceil(layout.height / SOFTEN));
+    return el.getContext('2d');
+  }, [layout]);
+  const drawn = useRef('');
+  const [mapReady, setMapReady] = useState(false);
+  const showHeat = heatOn && !!heat && !!layout && !!canvas;
+
+  // The canvas source is added through the map API (react-map-gl's <Source> has no canvas type). It sits under the
+  // route lines, and is added again after a light/dark switch replaces the style.
+  useEffect(() => {
+    const map = mapRef.current?.getMap();
+    if (!map || !mapReady || !showHeat || !layout || !canvas) return;
+    const add = () => {
+      // isStyleLoaded() is false while any tile is still loading, so it cannot gate this; the style's own layers
+      // being present is the real condition (after a light/dark swap they are not, and the next styledata retries).
+      if (!map.getLayer('route-lines-other')) return;
+      if (!map.getSource('heat')) map.addSource('heat', { type: 'canvas', canvas, coordinates: layout.coordinates, animate: false });
+      if (!map.getLayer('heat')) {
+        map.addLayer({ id: 'heat', type: 'raster', source: 'heat',
+          paint: { 'raster-opacity': HEAT_OPACITY, 'raster-resampling': 'linear', 'raster-fade-duration': 0 } },
+        map.getLayer('route-lines-other') ? 'route-lines-other' : undefined);
+      }
+    };
+    add();
+    map.on('styledata', add);
+    return () => {
+      map.off('styledata', add);
+      if (map.getLayer('heat')) map.removeLayer('heat');
+      if (map.getSource('heat')) map.removeSource('heat');
+      drawn.current = '';
+    };
+  }, [mapReady, showHeat, layout, canvas]);
+
+  useEffect(() => {
+    if (!showHeat || !heat || !layout || !canvas) return;
+    const key = `${heat.hour}|${mode}|${heat.frames.length}|${layout.width}`;
+    if (drawn.current === key) return;
+    const ctx = canvas.getContext('2d');
+    const frame = heat.frames[heat.hour];
+    if (!ctx || !soft || !frame) return;
+    drawn.current = key;
+    const hatch = ctx.createPattern(hatchTile(paint.color('--color-text-muted')), 'repeat');
+    drawFrame(ctx, soft, layout, frame, { color: (l) => paint.color(LEVEL_ROLE(l)) }, hatch);
+    const map = mapRef.current?.getMap();
+    const src = map?.getSource('heat') as CanvasSource | undefined;
+    if (map && src) {
+      src.play();
+      map.triggerRepaint();
+      map.once('render', () => src.pause());
+    }
+  }, [mapReady, showHeat, heat, layout, canvas, soft, mode, paint]);
+  useEffect(() => { drawn.current = ''; }, [canvas]);
+
+  const sel = routes.find((r) => r.id === selectedId) ?? null;
+  const truck = showHeat && heat && sel ? pointAtMile(sel, mileAt(sel, frameTime(heat.heatmap, heat.hour))) : null;
+
   // Fit the routes once per plan (not on every selection, so the driver's own pan/zoom is kept).
   const bounds = useMemo(() => boundsOf(routes), [routes]);
   useEffect(() => {
@@ -96,7 +175,7 @@ export default function RouteMap({ routes, recommendedId, selectedId, onSelect, 
         attributionControl={{ compact: true }}
         interactiveLayerIds={['route-lines-other', 'route-lines-selected']}
         onClick={(e) => { const id = e.features?.[0]?.properties?.routeId; if (typeof id === 'string') onSelect(id); }}
-        onLoad={(e) => { if (bounds) e.target.fitBounds(bounds, { padding: fitPadding(), duration: 0, maxZoom: 9 }); }}
+        onLoad={(e) => { setMapReady(true); if (bounds) e.target.fitBounds(bounds, { padding: fitPadding(), duration: 0, maxZoom: 9 }); }}
         cursor="default"
         reuseMaps
       >
@@ -111,6 +190,13 @@ export default function RouteMap({ routes, recommendedId, selectedId, onSelect, 
             layout={{ 'line-join': 'round', 'line-cap': 'round' }}
             paint={{ 'line-color': ['get', 'color'], 'line-width': paint.width }} />
         </Source>
+        {truck && heat ? (
+          <Marker longitude={truck[0]} latitude={truck[1]} anchor="center" style={{ zIndex: 3 }}>
+            <span className="map-truck" role="img" aria-label={`Your truck at ${hourLabel(heat.heatmap, heat.hour)}`} data-part="truck">
+              <Icon name="car" />
+            </span>
+          </Marker>
+        ) : null}
         {routes.map((r, i) => {
           const [lon, lat] = bubblePoint(r, i);
           const traffic = trafficOf(r);
@@ -136,6 +222,7 @@ export default function RouteMap({ routes, recommendedId, selectedId, onSelect, 
         {layersOpen ? (
           <div className="ui-card map-layers" role="region" aria-label="Map layers" data-part="layers">
             <b>Map layers</b>
+            <Switch label="Weather over time (0–48 h)" checked={heatOn} onChange={(on) => onHeatOn?.(on)} part="heat-view" />
             <Switch label="Colour lines by traffic" checked={byTraffic} onChange={setByTraffic} part="traffic-view" />
             {byTraffic ? (
               <div className="map-legend" aria-label="Traffic colours">
@@ -146,9 +233,10 @@ export default function RouteMap({ routes, recommendedId, selectedId, onSelect, 
             ) : (
               <div className="map-legend" aria-label="Weather risk colours">
                 {LEVELS.map((l) => <span key={l}><i style={{ background: `var(${LEVEL_ROLE(l)})` }} />{LEVEL_WORD[l]}</span>)}
+                {heatOn ? <span><i className="map-legend-hatch" />{LEVEL_WORD.no_forecast}</span> : null}
               </div>
             )}
-            {!routes.length ? <p className="ui-hint">Plan a trip to see its routes here.</p> : null}
+            {!routes.length ? <p className="ui-hint">Plan a trip to see its routes and weather over time here.</p> : null}
           </div>
         ) : null}
       </div>

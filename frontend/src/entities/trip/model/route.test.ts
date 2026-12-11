@@ -1,7 +1,7 @@
 // T7 route helpers (plan AC9, AC21 "one plain weather sentence"): the words and numbers every route view shares.
 import { describe, expect, it } from 'vitest';
 import {
-  formatDuration, levelRuns, loadFact, problemsText, routeLegs, routeTags, timeVersus, trafficOf, weatherSentence,
+  formatDuration, levelRuns, loadFact, mileAt, pointAtMile, problemsText, routeLegs, routeTags, timeVersus, trafficOf, weatherSentence,
   type Checkpoint, type Level, type Route,
 } from './route';
 
@@ -134,5 +134,25 @@ describe('routeLegs', () => {
   });
   it('returns one no-forecast leg when there are no checkpoints', () => {
     expect(routeLegs(route({ id: 'a', checkpoints: [] }))).toEqual([{ level: 'no_forecast', coords: [[-100, 40], [-99, 40]] }]);
+  });
+});
+
+describe('mileAt and pointAtMile (the truck at the slider hour, T8)', () => {
+  const r = route({
+    id: 'a', distance_mi: 200, geometry: [[40, -104], [40, -103], [40, -102]],
+    checkpoints: [cp(0, 'low', [], '2026-12-12T10:00:00Z'), cp(100, 'low', [], '2026-12-12T12:00:00Z'), cp(200, 'low', [], '2026-12-12T16:00:00Z')],
+  });
+  it('interpolates the mile between checkpoint ETAs and stays at the ends outside them', () => {
+    expect(mileAt(r, '2026-12-12T09:00:00Z')).toBe(0);
+    expect(mileAt(r, '2026-12-12T11:00:00Z')).toBe(50);
+    expect(mileAt(r, '2026-12-12T14:00:00Z')).toBe(150);
+    expect(mileAt(r, '2026-12-13T00:00:00Z')).toBe(200);
+  });
+  it('finds the point that far along the line, as [lon, lat]', () => {
+    expect(pointAtMile(r, 0)).toEqual([-104, 40]);
+    const mid = pointAtMile(r, 100);
+    expect(mid[0]).toBeCloseTo(-103, 6);
+    expect(mid[1]).toBeCloseTo(40, 6);
+    expect(pointAtMile(r, 500)).toEqual([-102, 40]);
   });
 });

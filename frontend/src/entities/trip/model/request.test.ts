@@ -2,7 +2,7 @@
 // links, and a passed departure moves to now before the rule check (note r5-f1).
 import { describe, expect, it } from 'vitest';
 import {
-  WORDS, checkParts, checkRequest, decodeQuery, encodeQuery, parseLoad, startNowIfPassed, type TripRequest,
+  WORDS, checkParts, checkRequest, decodeQuery, encodeQuery, parseLoad, readTripQuery, startNowIfPassed, type TripRequest,
 } from './request';
 
 const NOW = new Date('2026-12-12T14:00:00Z');
@@ -118,5 +118,23 @@ describe('note r5-f1: a passed departure moves to now before the rule check', ()
   it('leaves a future departure alone', () => {
     const later = { ...REQUEST, departure: '2026-12-13T08:00-06:00' };
     expect(startNowIfPassed(later, NOW)).toEqual({ request: later, movedFrom: null });
+  });
+});
+
+describe('readTripQuery: a share link read with the form\'s rules (T8)', () => {
+  it('accepts a good link as it is', () => {
+    const later = { ...REQUEST, departure: '2026-12-13T08:00-06:00' };
+    expect(readTripQuery(encodeQuery(later), NOW)).toEqual({ request: later, movedFrom: null });
+  });
+  it('plans a passed link from now and says when it was meant to leave', () => {
+    const { request, movedFrom } = readTripQuery(encodeQuery({ ...REQUEST, departure: '2026-12-09T08:00-06:00' }), NOW);
+    expect(movedFrom?.toISOString()).toBe('2026-12-09T14:00:00.000Z');
+    expect(request).not.toBeNull();
+  });
+  it('refuses a link that breaks a rule or its shape', () => {
+    expect(readTripQuery(encodeQuery({ ...REQUEST, load_lb: 99_000 }), NOW).request).toBeNull();
+    expect(readTripQuery(encodeQuery({ ...REQUEST, destination: { ...CHICAGO } }), NOW).request).toBeNull();
+    expect(readTripQuery(encodeQuery({ ...REQUEST, departure: '2026-12-30T08:00-06:00' }), NOW).request).toBeNull();
+    expect(readTripQuery('from=x', NOW).request).toBeNull();
   });
 });

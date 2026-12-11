@@ -5,6 +5,7 @@ import { PageFrame } from '../shared/ui';
 import { CrashGuard } from './CrashGuard';
 
 const PlannerPage = lazy(() => import('../pages/planner/PlannerPage'));
+const SharedTripPage = lazy(() => import('../pages/planner/SharedTripPage'));
 const NotFoundPage = lazy(() => import('../pages/not-found/NotFoundPage'));
 
 function guarded(Page: LazyExoticComponent<ComponentType>) {
@@ -19,6 +20,7 @@ function guarded(Page: LazyExoticComponent<ComponentType>) {
 
 export const routes: RouteObject[] = [
   { path: '/', element: guarded(PlannerPage) },
+  { path: '/trip', element: guarded(SharedTripPage) },
   { path: '*', element: guarded(NotFoundPage) },
 ];
 
