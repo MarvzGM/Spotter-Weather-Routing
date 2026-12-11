@@ -23,7 +23,7 @@ class ProviderError(ServiceError):
 class ProviderRateLimited(ServiceError):
     code = "provider_busy"
 
-    def __init__(self, message: str = "", *, retry_after: int = 60):
+    def __init__(self, message: str = "Weather service is busy — try again in a minute.", *, retry_after: int = 60):
         super().__init__(message)
         self.retry_after = retry_after
 
@@ -33,3 +33,17 @@ class NoRoute(ServiceError):
 
     def __init__(self, message: str = "No truck route between these places."):
         super().__init__(message, field="destination")
+
+
+class HorizonExceeded(ServiceError):
+    code = "horizon_exceeded"
+
+    def __init__(self, message: str = "This trip ends after the last forecast hour — pick an earlier departure."):
+        super().__init__(message, field="departure")
+
+
+class DailyLimitReached(ServiceError):
+    code = "daily_limit"
+
+    def __init__(self, message: str = "Road-problem details are paused for today — the free allowance is used up."):
+        super().__init__(message)

@@ -1,3 +1,5 @@
-"""API routes are added in T4 (routing/api/urls.py)."""
+from django.urls import include, path
 
-urlpatterns: list = []
+urlpatterns = [
+    path("api/", include("routing.api.urls")),
+]

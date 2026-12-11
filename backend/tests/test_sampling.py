@@ -98,7 +98,21 @@ def test_sample_route_places_checkpoints_on_the_line_with_drive_times():
     assert samples[-1].lon == pytest.approx(2.0)
 
 
-# --- simplify (Douglas–Peucker) --------------------------------------------------------------
+def test_sample_route_stretches_to_the_providers_road_length():
+    # Straight segments between route points run a little short of the road; checkpoints use the
+    # provider's length so miles per level add up to the route distance and offsets line up.
+    pts = [(0.0, 0.0), (0.0, 2.0)]
+    line = cumulative_miles(pts)[-1]
+    road = line * 1.002
+    instr = [(0, 0), (road * M_PER_MI, road * 60)]
+    samples = sample_route(pts, instr, interval_mi=50, length_mi=road)
+    assert samples[-1].mile == pytest.approx(road)
+    assert samples[-1].lon == pytest.approx(2.0)
+    assert samples[-1].drive_s == pytest.approx(road * 60)
+    assert samples[1].lon == pytest.approx(2.0 * 50 / road, rel=1e-6)
+
+
+# --- simplify (Douglas–Peucker)--------------------------------------------------------------
 
 
 def test_simplify_drops_points_on_a_straight_line():

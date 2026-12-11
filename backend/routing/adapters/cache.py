@@ -66,6 +66,7 @@ class _Entry:
 class WeatherRead:
     needs: dict[CellKey, tuple[datetime, datetime]]
     entries: dict[CellKey, _Entry]
+    oldest_fetched_at: float | None = None  # set by complete(): the oldest data this plan used
 
 
 class WeatherCache:
@@ -90,12 +91,15 @@ class WeatherCache:
                 LocationRequest(cell[1][0], cell[1][1], _parse(e.missing[0]), _parse(e.missing[-1]))
                 for cell, e in gaps
             ]
-            for (cell, entry), fetched in zip(gaps, fetch(requests)):
+            for (_cell, entry), fetched in zip(gaps, fetch(requests)):
                 entry.hours = {**entry.hours, **fetched}
                 first_fetch = entry.fetched_at if entry.fetched_at is not None else now_ts
                 left = first_fetch + WEATHER_TTL_S - now_ts
                 if left > 0:
                     self.backend.set(entry.key, {"fetched_at": first_fetch, "hours": _to_store(entry.hours)}, left)
+        read.oldest_fetched_at = min(
+            (e.fetched_at if e.fetched_at is not None else now_ts for e in read.entries.values()), default=now_ts
+        )
         return {cell: e.hours for cell, e in read.entries.items()}
 
     def hours_for(self, needs: Mapping[CellKey, tuple[datetime, datetime]], fetch: Fetch, *, now_ts: float) -> dict[CellKey, Hours]:

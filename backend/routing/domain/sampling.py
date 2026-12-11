@@ -50,11 +50,20 @@ def drive_seconds_at(mile: float, instructions: Sequence[tuple[float, float]]) -
 
 
 def sample_route(
-    points: Sequence[Point], instructions: Sequence[tuple[float, float]], *, interval_mi: float
+    points: Sequence[Point],
+    instructions: Sequence[tuple[float, float]],
+    *,
+    interval_mi: float,
+    length_mi: float | None = None,
 ) -> list[Sample]:
+    """Checkpoints along `points`. With `length_mi` (the provider's road length), miles are measured
+    on that scale: straight segments between route points run slightly short of the road, and the
+    instruction offsets and the route distance are both on the provider's scale."""
     cum = cumulative_miles(points)
+    total = length_mi if length_mi is not None else cum[-1]
+    scale = cum[-1] / total if total else 1.0
     out = []
-    for mile in checkpoint_miles(cum[-1], interval_mi):
-        lat, lon = point_at_mile(points, cum, mile)
+    for mile in checkpoint_miles(total, interval_mi):
+        lat, lon = point_at_mile(points, cum, mile * scale)
         out.append(Sample(mile, lat, lon, drive_seconds_at(mile, instructions)))
     return out
