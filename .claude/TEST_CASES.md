@@ -21,6 +21,8 @@ Happy paths that must stay green before every push.
 | Risk levels at every threshold edge | risk-engine | `backend/tests/test_risk.py::test_wind_level_edges` (+ rain, snow) | PASS | 2026-12-11 |
 | Heatmap has 49 hourly frames | corridor-heatmap | `backend/tests/test_heatmap.py::test_heatmap_has_49_hourly_frames_one_byte_per_cell` | PASS | 2026-12-11 |
 
+| route-map-ui | happy-path <!-- regression-run: 668d394caafbed98790c81c4384ef54ecfc399be 2026-12-11 --> | PASS |
+| corridor-heatmap | happy-path <!-- regression-run: 668d394caafbed98790c81c4384ef54ecfc399be 2026-12-11 --> | PASS |
 ## Feature
 
 ### risk-engine
@@ -76,6 +78,8 @@ Happy paths that must stay green before every push.
 | Slider moves the hour and the truck with no request per move | happy | `trip.spec.ts` › turns on weather over time… | PASS | 2026-12-11 |
 | Smooth with the CPU slowed 4× (slider drag + 60 s drive), each run twice | edge | `smoothness.spec.ts` (Chromium; WebKit runs the flows without measuring) | PASS | 2026-12-11 |
 
+| route-map-ui | happy:PASS, negative:PASS, edge:PASS <!-- regression-run: 668d394caafbed98790c81c4384ef54ecfc399be 2026-12-11 --> | see-spec |
+| corridor-heatmap | happy:PASS, negative:PASS, edge:PASS <!-- regression-run: 668d394caafbed98790c81c4384ef54ecfc399be 2026-12-11 --> | see-spec |
 ## Discovery
 
 Findings log (2026-12-11, T9 test pass):
