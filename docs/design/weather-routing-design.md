@@ -66,6 +66,14 @@ Apple/Google Maps patterns (route bubbles you tap, phone bottom sheet, desktop f
 Route LINES are coloured by weather risk. Each route BUBBLE shows time + a traffic car icon with a word, coloured
 green/amber/red ("Light traffic" / "+18 min" / "+45 min heavy"), and tags Safest / Fastest / both. Traffic data from
 TomTom (traffic sections + delay); a Traffic view in Layers recolours lines by traffic.
+**Picked layout: Option C "Answer first, calm" (owner, 2026-12-11)**, with: desktop Compare opens as a left panel; phone
+sheet sizes to its content up to 70% of the screen (map strip with the routes stays visible; map buttons hide while it is
+pulled up); map re-fits to the space left. Approved file: `weather-routing-design-assets/approved-index.html`.
+**One-glance route summary (owner, 2026-12-11):** each route shows "via <main road>" (TomTom guidance roadNumbers, by
+distance), a risk strip (start→finish, coloured by weather), one plain sentence ("Clear to Omaha, severe gusts for 160 mi
+past North Platte, then clear"), "Has tolls" (TomTom sectionType=tollRoad — location only, no price), and a road-problems
+chip ("1 crash · 3 road works") from sectionType=traffic (simpleCategory + TEC cause codes; cause-code meanings to confirm
+at build). Fuller incident text (e.g. lanes closed) only on tap, via TomTom Traffic Incident Details (2,500/month).
 GPS "Start" mode is IN (owner, 2026-12-11): your dot on the chosen route, time left, new arrival times from your real
 position, and a calm warning when the weather ahead changes ("Strong winds in 40 miles — stop at the next rest area").
 No turn-by-turn. Estimate ~1–1.5 h using built-in tools (MapLibre location control, turf maths, Playwright fake location).

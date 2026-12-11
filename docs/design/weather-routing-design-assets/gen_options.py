@@ -1,6 +1,7 @@
 """Spotter layout options v2 — polished, maps-app style, real MapLibre map + real TomTom routes.
 Only var(--token) and rem in CSS; map colours are read from the tokens at run time (no raw values)."""
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -28,9 +29,9 @@ for i, r in enumerate(SAMPLE):
                    "delay_s": r["traffic_delay_s"] or 0, "coords": r["coords"], "risk": RISK[i]})
 # Tags from the sample: A fastest but severe stretch; B safest; C longest.
 META = {
-    "a": {"tags": ["Fastest"], "weather": ("severe", "Severe gusts 47 mph near North Platte · Fri 16:00"), "load": ("bad", "Too windy for 38,000 lb on 160 mi")},
-    "b": {"tags": ["Safest"], "weather": ("low", "No severe weather on the way"), "load": ("ok", "Safe for 38,000 lb")},
-    "c": {"tags": [], "weather": ("high", "High winds near Sioux Falls · Fri 19:00"), "load": ("ok", "Safe for 38,000 lb")},
+    "a": {"via": "I-80 W", "tolls": True, "events": "1 crash · 3 road works", "line": "Clear to Omaha, severe gusts for 160 mi past North Platte, then clear to Denver.", "tags": ["Fastest"], "weather": ("severe", "Severe gusts 47 mph near North Platte · Fri 16:00"), "load": ("bad", "Too windy for 38,000 lb on 160 mi")},
+    "b": {"via": "I-70 W", "tolls": True, "events": "5 road works", "line": "Clear all the way. Moderate rain near Topeka around 14:00.", "tags": ["Safest"], "weather": ("low", "No severe weather on the way"), "load": ("ok", "Safe for 38,000 lb")},
+    "c": {"via": "I-90 W", "tolls": True, "events": "2 slow-downs · 1 road work", "line": "Clear to Sioux Falls, high winds for 70 mi around 19:00, then clear.", "tags": [], "weather": ("high", "High winds near Sioux Falls · Fri 19:00"), "load": ("ok", "Safe for 38,000 lb")},
 }
 
 
@@ -51,6 +52,7 @@ ICON = {
     "moon": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" fill="currentColor"/></svg>',
     "info": '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     "share": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    "warn": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v5M12 18v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     "edit": '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
 }
 
@@ -107,6 +109,10 @@ body{margin:0;background:var(--surface-sunken);color:var(--color-text);font-fami
 .bub[aria-selected=true]{background:var(--accent);color:var(--btn-primary-fg);border-color:var(--accent)}
 .bub[aria-selected=true] .tf-free,.bub[aria-selected=true] .tf-slow,.bub[aria-selected=true] .tf-heavy{color:var(--btn-primary-fg)}
 .bub .tg{font-weight:var(--font-weight-medium);opacity:.85}
+.strip{display:flex;height:0.5rem;border-radius:var(--radius-pill);overflow:hidden;gap:0.0625rem;background:var(--surface-raised)}
+.strip i{display:block}
+.evt{display:inline-flex;align-items:center;gap:0.375rem;color:var(--color-text-muted)}
+.evt svg{width:1rem;height:1rem;color:var(--risk-moderate)}
 .layers{display:grid;gap:var(--space-gap-sm)}
 .legend{display:flex;gap:var(--space-gap-sm);flex-wrap:wrap;font-size:var(--text-small)}
 .legend span{display:inline-flex;align-items:center;gap:0.25rem}
@@ -133,40 +139,53 @@ def bubble_html(r):
             f'<span>{r["short"]}</span><span class="tf-{kind}" title="{word}">{ICON["car"]}</span>{tag}</button>')
 
 
+def strip(r):
+    return ('<div class="strip" role="img" aria-label="Weather along the route, start to finish">' + "".join(
+        f'<i class="lv-{lv}" style="flex:{round((b - a) * 100)}"></i>' for a, b, lv in r["risk"]) + '</div>')
+
+
+def summary(r):
+    m = META[r["id"]]
+    note = " · Has tolls" if m["tolls"] else ""
+    return (f'<div class="muted small b">via {m["via"]}{note}</div>{strip(r)}<div class="small">{m["line"]}</div>'
+            f'<div class="evt small"><span>{ICON["warn"]}</span>{m["events"]}</div>')
+
+
 def route_card(r, compact=False):
     m = META[r["id"]]
     kind, word = traffic(r["delay_s"])
     tags = "".join(f'<span class="tag{" good" if t == "Safest" else ""}">{t}</span>' for t in m["tags"])
     wl, wt = m["weather"]
     ll, lt = m["load"]
-    facts = (f'<div class="fact"><i class="lv-{wl}"></i><span>{wt}</span></div>'
-             f'<div class="fact"><i class="{ll}"></i><span>{lt}</span></div>'
+    facts = (f'<div class="fact"><i class="{ll}"></i><span>{lt}</span></div>'
              f'<div class="fact"><span class="tf-{kind}">{ICON["car"]}</span><span>{word}</span></div>')
     return (f'<div class="rc" role="option" tabindex="0" data-route="{r["id"]}" aria-selected="{str(r["id"] == "b").lower()}">'
             f'<div class="top"><span class="time">{r["time"]}</span><span class="muted small">{r["mi"]}</span>{tags}</div>'
-            f'{"" if compact else facts}</div>')
+            f'{summary(r) if not compact else ""}{"" if compact else facts}</div>')
 
 
 def trip_bar():
-    return (f'<div class="card trip"><div class="tile">{ICON["truck"]}</div><div class="grow"><div class="t">Chicago → Denver</div>'
+    return (f'<div class="card trip" data-part="2"><div class="tile">{ICON["truck"]}</div><div class="grow"><div class="t">Chicago → Denver</div>'
             f'<div class="muted small">Leave Fri 12 Dec 08:00 · 38,000 lb</div></div>'
             f'<button class="ibtn" aria-label="Edit trip">{ICON["edit"]}</button></div>')
 
 
 def answer():
-    return ('<div class="answer"><span class="k">Recommended</span><span class="h">Take Route B</span>'
-            '<span class="muted small">No severe weather · safe for your load · 2 h 35 min longer than A</span></div>')
+    b = ROUTES[1]
+    return ('<div class="answer" data-part="3"><span class="k">Recommended</span><span class="h">Take Route B, via I-70 W</span>'
+            f'{strip(b)}<span class="small">{META["b"]["line"]}</span>'
+            '<span class="muted small">Safe for your load · 2 h 35 min longer than A · Has tolls</span></div>')
 
 
 def map_buttons(extra="", top="var(--space-inset-sm)"):
-    return (f'<div class="stack" style="position:absolute;right:var(--space-inset-sm);top:{top}">'
+    return (f'<div class="stack" data-part="1" style="position:absolute;right:var(--space-inset-sm);top:{top}">'
             f'<button class="ibtn" data-layers aria-label="Map layers" aria-pressed="false">{ICON["layers"]}</button>'
             f'<button class="ibtn" data-theme-toggle aria-label="Switch light or dark">{ICON["moon"]}</button>'
             f'<button class="ibtn" data-rules aria-label="How risk is scored">{ICON["info"]}</button>{extra}</div>')
 
 
 def layers_panel(pos):
-    return (f'<div class="card pad layers hide" data-layers-panel style="position:absolute;{pos}">'
+    return (f'<div class="card pad layers hide" data-part="7" data-layers-panel style="position:absolute;{pos}">'
             '<div class="b">Map layers</div>'
             '<label class="row small"><input type="checkbox" data-heat> Weather over time (0–48 h)</label>'
             '<label class="row small"><input type="checkbox" data-traffic-view> Colour lines by traffic</label>'
@@ -186,7 +205,7 @@ def start_btn():
 
 
 def share_btn():
-    return f'<button class="btn" data-share>{ICON["share"]} Share</button>'
+    return f'<button class="btn" data-part="8" data-share>{ICON["share"]} Share</button>'
 
 
 OPTIONS = {
@@ -214,13 +233,13 @@ OPTIONS = {
           "The quietest: one answer card and three bubbles. Everything else (route details, layers) opens only when you tap. Best for glancing.",
           lambda: f'<div class="ui">{map_buttons()}{layers_panel("right:4.5rem;top:var(--space-inset-sm);width:20rem")}'
                   f'<div style="position:absolute;left:var(--space-inset-sm);top:var(--space-inset-sm);width:var(--layout-panel)">{trip_bar()}</div>'
-                  f'<div class="card pad stack" data-dock="bottom" style="position:absolute;left:50%;transform:translateX(-50%);bottom:var(--space-inset-md);width:30rem">'
-                  f'{answer()}<div class="row">{start_btn()}<button class="btn" data-details>Compare routes</button>{share_btn()}</div>'
-                  f'<div class="stack hide" data-details-panel role="listbox">{cards()}</div></div></div>',
+                  f'<div class="card pad stack" data-dock="bottom" data-answer style="position:absolute;left:50%;transform:translateX(-50%);bottom:var(--space-inset-md);width:30rem;transition:left var(--motion-reveal),transform var(--motion-reveal)">'
+                  f'{answer()}<div class="row">{start_btn()}<button class="btn" data-details aria-expanded="false">Compare routes</button>{share_btn()}</div></div>'
+                  f'<div class="card pad stack scroll hide" data-details-panel data-part="4" data-dock="left" role="listbox" style="position:absolute;left:var(--space-inset-sm);top:6.25rem;bottom:var(--space-inset-sm);width:var(--layout-panel)">{cards()}</div></div>',
           lambda: f'<div class="ui">{map_buttons(top="7.25rem")}{layers_panel("right:4.5rem;top:7.25rem;left:var(--space-inset-sm)")}'
                   f'<div data-dock="top" style="position:absolute;left:var(--space-inset-sm);right:var(--space-inset-sm);top:var(--space-inset-sm)">{trip_bar()}</div>'
-                  f'<div class="sheet scroll" data-dock="bottom" style="max-height:40%"><div class="grab"></div>{answer()}<div class="row">{start_btn()}<button class="btn" data-details>Compare</button></div>'
-                  f'<div class="stack hide scroll" data-details-panel role="listbox" style="max-height:18rem">{cards()}</div></div></div>'),
+                  f'<div class="sheet scroll" data-dock="bottom" style="max-height:70%"><div class="grab"></div>{answer()}<div class="row">{start_btn()}<button class="btn" data-details aria-expanded="false">Compare</button></div>'
+                  f'<div class="stack hide" data-part="4" data-details-panel role="listbox">{cards()}</div></div></div>'),
     "d": ("Compare column",
           "For dispatchers: the three routes sit side by side in a column on the right, each with its weather, load and traffic line, so the comparison is always visible.",
           lambda: f'<div class="ui">{map_buttons("")}{layers_panel("right:28rem;top:var(--space-inset-sm);width:20rem")}'
@@ -281,10 +300,11 @@ function addLayers(map, st){
 function setup(frame){
   const st={sel:'b',heat:false,traffic:false,theme:document.documentElement.dataset.theme||'light'};
   const el=frame.querySelector('.map');
-  const fr=frame.getBoundingClientRect(), pad={top:30,bottom:30,left:30,right:80};
-  frame.querySelectorAll('[data-dock]').forEach(d=>{const b=d.getBoundingClientRect(),k=d.dataset.dock;
+  const fr=frame.getBoundingClientRect();
+  const padNow=()=>{const pad={top:30,bottom:30,left:30,right:80};
+  frame.querySelectorAll('[data-dock]').forEach(d=>{if(!d.offsetParent)return;const b=d.getBoundingClientRect(),k=d.dataset.dock;
     if(k==='left')pad.left=Math.max(pad.left,b.right-fr.left+30); if(k==='right')pad.right=Math.max(pad.right,fr.right-b.left+30);
-    if(k==='bottom')pad.bottom=Math.max(pad.bottom,fr.bottom-b.top+30); if(k==='top')pad.top=Math.max(pad.top,b.bottom-fr.top+40);});
+    if(k==='bottom')pad.bottom=Math.max(pad.bottom,fr.bottom-b.top+30); if(k==='top')pad.top=Math.max(pad.top,b.bottom-fr.top+40);}); return pad;}; const pad=padNow();
   const all=ROUTES.flatMap(r=>r.coords), bb=[[Math.min(...all.map(c=>c[0])),Math.min(...all.map(c=>c[1]))],[Math.max(...all.map(c=>c[0])),Math.max(...all.map(c=>c[1]))]];
   const map=new maplibregl.Map({container:el,style:STYLE[st.theme==='dark'?'dark':'light'],bounds:bb,fitBoundsOptions:{padding:pad},attributionControl:{compact:true}});
   map.on('load',()=>{const a=el.querySelector('.maplibregl-ctrl-attrib');a&&a.classList.remove('maplibregl-compact-show');const br=el.querySelector('.maplibregl-ctrl-bottom-right');if(br)br.style.bottom=Math.max(0,pad.bottom-30)+'px';});
@@ -309,7 +329,11 @@ function setup(frame){
   const h=frame.querySelector('[data-hour]'),w=frame.querySelector('[data-when]');
   h.addEventListener('input',()=>{const t=8+(+h.value),d=['Fri','Sat','Sun'][Math.floor(t/24)];w.textContent=d+' '+String(t%24).padStart(2,'0')+':00 (+'+h.value+' h)';
     map.setPaintProperty('heat','heatmap-intensity',.6+.8*Math.sin(+h.value/48*Math.PI));});
-  frame.querySelectorAll('[data-details]').forEach(b=>b.addEventListener('click',()=>frame.querySelector('[data-details-panel]').classList.toggle('hide')));
+  frame.querySelectorAll('[data-details]').forEach(b=>b.addEventListener('click',()=>{const open=frame.querySelector('[data-details-panel]').classList.toggle('hide')===false;
+    b.setAttribute('aria-expanded',open); const ans=frame.querySelector('.desk [data-answer]')||(frame.classList.contains('desk')?frame.querySelector('[data-answer]'):null);
+    if(frame.classList.contains('phone')){const st=frame.querySelector('[data-layers]').parentElement; st.classList.toggle('hide',open); frame.querySelector('[data-layers-panel]').classList.add('hide');}
+    if(ans){ans.style.left=open?'calc(var(--layout-panel) + 2rem)':'50%';ans.style.transform=open?'none':'translateX(-50%)';}
+    const p=padNow(); map.fitBounds(bb,{padding:p,duration:400}); const br=el.querySelector('.maplibregl-ctrl-bottom-right'); if(br)br.style.bottom=Math.max(0,p.bottom-30)+'px';}));
   frame.querySelectorAll('[data-start]').forEach(b=>b.addEventListener('click',()=>{const d=frame.querySelector('[data-drive]'); if(d){d.classList.toggle('hide')} b.lastChild.textContent=b.lastChild.textContent.trim()==='Start'?' End':' Start';}));
   frame.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',()=>{b.lastChild.textContent=' Link copied';setTimeout(()=>b.lastChild.textContent=' Share',1500)}));
   frame.querySelectorAll('[data-rules]').forEach(b=>b.addEventListener('click',()=>alert('How risk is scored — opens the rules dialog (drawn on the canvas).')));
@@ -333,8 +357,8 @@ for oid, (name, blurb, desk, phone) in OPTIONS.items():
             f'<title>Option {oid.upper()} · {name}</title><link rel="stylesheet" href="../../../../../frontend/node_modules/maplibre-gl/dist/maplibre-gl.css">'
             f'<link rel="stylesheet" href="{TOKENS}"><style>{CSS}</style></head><body><main class="page">'
             f'<div class="head"><h1>Option {oid.upper()} · {name}</h1><p>{blurb}</p></div><div class="frames">'
-            f'<div><p class="cap">Desktop · 1280 wide</p><div class="frame desk" data-left="{left}" data-right="{right}"><div class="map"></div>{desk()}{tpl}</div></div>'
-            f'<div><p class="cap">Phone · 390 wide</p><div class="frame phone"><div class="map"></div>{phone()}{tpl}</div></div>'
+            f'<div><p class="cap">Desktop · 1280 wide</p><div class="frame desk" data-left="{left}" data-right="{right}"><div class="map" data-part="6"></div>{desk()}{tpl}</div></div>'
+            f'<div><p class="cap">Phone · 390 wide</p><div class="frame phone"><div class="map"></div>{re.sub(r' data-part="[0-9]+"', '', phone())}{tpl}</div></div>'
             f'</div></main>{JS.replace("__ROUTES__", routes_js)}</body></html>')
     (d / "index.html").write_text(html)
     print(d / "index.html")
