@@ -6,18 +6,24 @@
 // the trip's inputs into its URL so a reload re-plans it; a passed departure moves to now first (note r5-f1).
 import { Suspense, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { formatDayTime, setColorMode, useColorMode } from '../../shared/lib';
-import { Icon } from '../../shared/ui';
-import { decodeFrames, encodeQuery, readTripQuery, type PlanReply, type TripRequest } from '../../entities/trip';
+import { formatDayTime, setColorMode, toOffsetIso, useColorMode, useFrameValue } from '../../shared/lib';
+import { AlertLine, Icon } from '../../shared/ui';
+import {
+  decodeFrames, decodeHours, driveStatus, encodeQuery, readTripQuery, snapToRoute, type PlanReply, type TripRequest,
+} from '../../entities/trip';
 import { AnswerCard, TripSummary } from '../../widgets/answer-card';
+import { DriveCard } from '../../widgets/drive-panel';
 import { RouteCompare } from '../../widgets/route-compare';
 import { RouteMap, TimeSlider } from '../../widgets/route-map';
 import { RulesDialog } from '../../widgets/risk-rules';
 import { TripForm } from '../../widgets/trip-form';
 import './planner.css';
 
-type View = 'form' | 'answer' | 'compare';
+type View = 'form' | 'answer' | 'compare' | 'drive';
 const WIDE = '(min-width: 48rem)';
+const LOCATION_OFF = "Location is off, so drive mode can't follow you. Your routes are still here.";
+type Fix = { lon: number; lat: number } | null;
+const sameFix = (a: Fix, b: Fix) => a === b || (!!a && !!b && a.lon === b.lon && a.lat === b.lat);
 
 function useWide(): boolean {
   return useSyncExternalStore(
@@ -44,6 +50,10 @@ export default function PlannerPage() {
   // Frames are decoded once per plan; the slider only picks one (no request, no decode per move).
   const frames = useMemo(() => (reply ? decodeFrames(reply.heatmap) : null), [reply]);
   const heat = useMemo(() => (reply && frames ? { heatmap: reply.heatmap, frames, hour } : null), [reply, frames, hour]);
+  // Drive mode (T8b): positions arrive at GPS rate; the page takes the latest once per frame, and only when it moved.
+  const [fix, pushFix] = useFrameValue<Fix>(null, sameFix);
+  const [locationOff, setLocationOff] = useState(false);
+  const hourCells = useMemo(() => (reply ? decodeHours(reply.checkpoint_hours) : null), [reply]);
 
   function planned(next: PlanReply, req: TripRequest) {
     setReply(next);
@@ -77,6 +87,24 @@ export default function PlannerPage() {
   };
 
   const selected = selectedId ?? reply?.recommended_id ?? null;
+  const driveRoute = view === 'drive' ? reply?.routes.find((r) => r.id === selected) ?? null : null;
+  const snapped = driveRoute && fix ? snapToRoute(driveRoute, fix.lon, fix.lat) : null;
+  const drive = driveRoute && reply && hourCells && snapped
+    ? driveStatus(driveRoute, reply.checkpoint_hours, hourCells, snapped.mile, new Date(), reply.forecast_at)
+    : null;
+
+  function startDrive() {
+    pushFix(null);
+    setLocationOff(false);
+    setHeatOn(false);
+    setView('drive');
+  }
+  // Note r5-f3: mid-drive, Plan again starts from where the driver is; before a position is known, from the trip's start.
+  function planAgainNow() {
+    if (!request) return;
+    const origin = snapped ? { label: 'Your position', lat: +snapped.point[1].toFixed(5), lon: +snapped.point[0].toFixed(5) } : request.origin;
+    replanFrom({ ...request, origin, departure: toOffsetIso(new Date()) });
+  }
   const slider = heatOn && reply && view !== 'form'
     ? <TimeSlider heatmap={reply.heatmap} hour={hour} onHour={setHour} />
     : null;
@@ -86,7 +114,12 @@ export default function PlannerPage() {
       <Suspense fallback={<div className="route-map" aria-hidden />}>
         <RouteMap routes={reply?.routes ?? []} recommendedId={reply?.recommended_id ?? null} selectedId={selected}
           onSelect={(id) => { setSelectedId(id); if (view === 'form' && reply) setView('answer'); }} mode={mode} fitPadding={fitPadding}
-          heat={heat} heatOn={heatOn} onHeatOn={setHeatOn} />
+          heat={heat} heatOn={heatOn} onHeatOn={setHeatOn}
+          drive={driveRoute ? {
+            you: snapped?.point ?? null,
+            onPosition: (lon, lat) => pushFix({ lon, lat }),
+            onLocationError: (code) => { if (code === 1) { setLocationOff(true); setView('answer'); } },
+          } : null} />
       </Suspense>
 
       <header ref={headRef} className="ui-card planner-head" data-part="app-header">
@@ -103,7 +136,7 @@ export default function PlannerPage() {
       <div ref={dockRef} className="planner-dock">
         {!wide && slider ? <div className="planner-slider">{slider}</div> : null}
         <div ref={panelRef} className="planner-panel" role="region" aria-label="Trip panel">
-          {start.movedFrom && request?.departure === start.request?.departure ? (
+          {start.movedFrom && view !== 'drive' && request?.departure === start.request?.departure ? (
             <p className="ui-card ui-hint planner-note" data-part="moved-note">
               This trip was set to leave {formatDayTime(start.movedFrom)}; showing it leaving now with current weather.
             </p>
@@ -112,10 +145,18 @@ export default function PlannerPage() {
             <TripForm key={formKey} initial={request} autoPlan={autoPlan} onPlanned={planned} />
           ) : (
             <>
-              <TripSummary request={request} onEdit={() => { setAutoPlan(false); setFormKey((k) => k + 1); setView('form'); }} />
+              {locationOff && view === 'answer' ? (
+                <div className="ui-card planner-note" data-part="location-off"><AlertLine tone="info" words={LOCATION_OFF} /></div>
+              ) : null}
+              {view !== 'drive' ? (
+                <TripSummary request={request} onEdit={() => { setAutoPlan(false); setFormKey((k) => k + 1); setView('form'); }} />
+              ) : null}
               {view === 'answer' && selected ? (
-                <AnswerCard reply={reply} routeId={selected} onCompare={() => setView('compare')}
+                <AnswerCard reply={reply} routeId={selected} onCompare={() => setView('compare')} onStart={startDrive}
                   onUseLater={(departure) => replanFrom({ ...request, departure })} />
+              ) : null}
+              {driveRoute ? (
+                <DriveCard route={driveRoute} status={drive} onEnd={() => setView('answer')} onPlanAgain={planAgainNow} />
               ) : null}
               {view === 'compare' && selected ? (
                 <RouteCompare reply={reply} selectedId={selected} onSelect={setSelectedId} onBack={() => setView('answer')} />

@@ -1,0 +1,7 @@
+/* Drive mode's card (part 9). Same card language as the answer card: eyebrow, title, hint, alert, actions. */
+.drive-card { gap: var(--space-gap-sm); }
+.drive-eyebrow { display: block; font-size: var(--text-small); line-height: var(--leading-body); font-weight: var(--font-weight-bold);
+  color: var(--color-brand); }
+.drive-eyebrow > svg { vertical-align: middle; margin-inline-end: var(--space-inset-xs); }
+.drive-title { margin: 0; font-size: var(--text-lead); line-height: var(--leading-tight); font-variant-numeric: tabular-nums; }
+.drive-actions { display: flex; flex-wrap: wrap; gap: var(--space-gap-sm); }

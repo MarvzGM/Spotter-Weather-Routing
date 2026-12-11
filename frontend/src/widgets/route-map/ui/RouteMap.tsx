@@ -6,7 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { CanvasSource } from 'maplibre-gl';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Map, { Layer, Marker, Source, type MapRef } from 'react-map-gl/maplibre';
+import Map, { GeolocateControl, Layer, Marker, Source, type GeolocateControlInstance, type MapRef } from 'react-map-gl/maplibre';
 import { Icon, Switch } from '../../../shared/ui';
 import {
   LEVELS, LEVEL_WORD, TRAFFIC_WORD, boundsOf, bubblePoint, formatDuration, frameTime, hourLabel, mileAt, pointAtMile,
@@ -34,6 +34,13 @@ export interface RouteMapProps {
   /** "Weather over time (0–48 h)" in Layers. */
   heatOn?: boolean;
   onHeatOn?: (on: boolean) => void;
+  /** Drive mode (T8b): follow the driver with MapLibre's GeolocateControl and show the dot snapped to the route. */
+  drive?: {
+    /** The driver's point on the route ([lon, lat]), once known. */
+    you: [number, number] | null;
+    onPosition: (lon: number, lat: number) => void;
+    onLocationError: (code: number) => void;
+  } | null;
 }
 
 /** The heat sits under the routes as a tint (calm by default), never as solid colour that hides the map. */
@@ -62,7 +69,9 @@ function readPaint(mode: ColorMode) {
   };
 }
 
-export default function RouteMap({ routes, recommendedId, selectedId, onSelect, mode, fitPadding, heat = null, heatOn = false, onHeatOn }: RouteMapProps) {
+export default function RouteMap({
+  routes, recommendedId, selectedId, onSelect, mode, fitPadding, heat = null, heatOn = false, onHeatOn, drive = null,
+}: RouteMapProps) {
   const mapRef = useRef<MapRef>(null);
   const [byTraffic, setByTraffic] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
@@ -151,6 +160,18 @@ export default function RouteMap({ routes, recommendedId, selectedId, onSelect, 
   }, [mapReady, showHeat, heat, layout, canvas, soft, mode, paint]);
   useEffect(() => { drawn.current = ''; }, [canvas]);
 
+  // Drive mode: start following as soon as the control is ready (its support check is asynchronous, so trigger()
+  // answers false until then; a few frames of retries cover it). Unmounting the control stops the watch.
+  const geoRef = useRef<GeolocateControlInstance>(null);
+  const driving = !!drive;
+  useEffect(() => {
+    if (!driving || !mapReady) return;
+    let tries = 0, frame = 0;
+    const go = () => { if (!geoRef.current?.trigger() && tries++ < 120) frame = requestAnimationFrame(go); };
+    go();
+    return () => cancelAnimationFrame(frame);
+  }, [driving, mapReady]);
+
   const sel = routes.find((r) => r.id === selectedId) ?? null;
   const truck = showHeat && heat && sel ? pointAtMile(sel, mileAt(sel, frameTime(heat.heatmap, heat.hour))) : null;
 
@@ -197,7 +218,18 @@ export default function RouteMap({ routes, recommendedId, selectedId, onSelect, 
             </span>
           </Marker>
         ) : null}
-        {routes.map((r, i) => {
+        {drive ? (
+          <GeolocateControl ref={geoRef} position="bottom-right" trackUserLocation showUserLocation={false} showAccuracyCircle={false}
+            positionOptions={{ enableHighAccuracy: true }} fitBoundsOptions={{ maxZoom: 9 }}
+            onGeolocate={(e) => drive.onPosition(e.coords.longitude, e.coords.latitude)}
+            onError={(e) => drive.onLocationError(e.code)} />
+        ) : null}
+        {drive?.you ? (
+          <Marker longitude={drive.you[0]} latitude={drive.you[1]} anchor="center" style={{ zIndex: 4 }}>
+            <span className="map-you" role="img" aria-label="You are here" data-part="you" />
+          </Marker>
+        ) : null}
+        {(drive ? [] : routes).map((r, i) => {
           const [lon, lat] = bubblePoint(r, i);
           const traffic = trafficOf(r);
           const pressed = r.id === selectedId;

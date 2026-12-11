@@ -114,7 +114,7 @@
   --size-knob-dot:var(--km-size-knob-dot);
   --radius-card-lg:var(--prim-radius-lg);
   --route-halo:var(--km-halo-light);       --map-label:var(--km-neutral-11);
-  --you:var(--km-you);
+  --you:var(--km-you);                     --you-ring:var(--km-neutral-1);   /* the dot's ring stays light in both modes */
   --heat-wind:var(--km-heat-wind);         --heat-rain:var(--km-heat-rain);
   --scrim:var(--km-scrim);
   --route-width:var(--km-line-route);      --route-width-thin:var(--km-line-route-thin);

@@ -41,6 +41,11 @@
   box-shadow: 0 0 0 calc(var(--line-thin) * 3) var(--route-halo), var(--shadow-float); }
 .map-truck .ui-icon { width: 70%; height: 70%; }
 
+/* Drive mode (part 9): the driver's dot, snapped to the route, with a white ring and a soft halo. */
+.map-you { display: block; width: calc(var(--tap-min) * 0.4); height: calc(var(--tap-min) * 0.4); border-radius: var(--radius-pill);
+  background: var(--you); box-shadow: 0 0 0 calc(var(--line-thin) * 4) var(--you-ring),
+  0 0 0 calc(var(--tap-min) / 3) color-mix(in srgb, var(--you) 22%, transparent); }
+
 /* Weather over time (part 7): play, the 0–48 h range, its label. */
 .time-slider { flex-direction: row; align-items: center; gap: var(--space-gap-sm); padding: var(--space-inset-xs) var(--space-inset-sm); }
 .time-slider .mapbtn { box-shadow: none; flex-shrink: 0; }

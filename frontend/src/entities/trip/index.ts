@@ -8,6 +8,10 @@ export {
   type FieldErrors, type Interval, type Place, type TripField, type TripRequest,
 } from './model/request';
 export {
+  ALERT_AHEAD_MI, CAUSE_WORDS, DRIVE_WORDS, FORECAST_MAX_AGE_H, decodeHours, driveStatus, plannedTimeAt, snapToRoute,
+  type CheckpointHours, type DriveAlert, type DriveStatus,
+} from './model/drive';
+export {
   LAST_HOUR, NO_FORECAST_BYTE, byteLevel, decodeFrames, frameTime, hourLabel, type Heatmap,
 } from './model/heatmap';
 export {

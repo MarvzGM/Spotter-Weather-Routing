@@ -26,6 +26,7 @@
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
     "@mui/material": "^7.3.11",
+    "@turf/nearest-point-on-line": "^7.5.1",
     "maplibre-gl": "6.22.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
