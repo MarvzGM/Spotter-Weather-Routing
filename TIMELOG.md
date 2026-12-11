@@ -17,5 +17,6 @@ Git commit times back each row.
 | 2026-12-11 | 11:00 | 11:36 | 0.6 | Fixed the cache gaps found after your No; round 3 approved and reviewed (1 medium: drive-mode weather data); round-3 fixes + Pave the Way speed checks; design doc in line; change audits READY; .gitignore and version checks | 6.5 |
 | 2026-12-11 | 11:36 | 12:26 | 0.8 | Round 4 recorded (2 medium, 2 notes) and folded; your call to drop the database carried through the plan, design doc and diagram; handoff and resume; change audit READY on the new plan version; round-5 box prep | 7.3 |
 | 2026-12-11 | 12:26 | 13:08 | 0.7 | Round 5 approved and reviewed: CONCUR (7 notes, resolved while building); design doc share-link fix; build T1 risk + ranking, T2 checkpoints/ETA/HOS/grid, T3 TomTom + Open-Meteo adapters with live-recorded fixtures (141 tests) | 8.0 |
+| 2026-12-11 | 13:08 | 13:24 | 0.2 | T4 trip planner + API + security layer (strict serializers, one error envelope, per-IP atomic throttle, incident daily ceiling for note r5-f5) and T5 heatmap + leave-later advisor; backend complete (201 tests, ruff clean) | 8.2 |
 
 Hours = active time measured from Claude Code activity + commits, breaks over 20 min removed (ShopifyProductManager `work-log.ts` run on this repo). Re-measured 2026-12-11 10:17: three breaks (04:41–05:02, 05:05–05:25, 05:42–06:08) removed.
