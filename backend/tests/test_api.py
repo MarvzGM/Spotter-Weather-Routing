@@ -82,6 +82,21 @@ def test_checkpoint_hours_give_drive_mode_two_bytes_per_hour_per_cell(api):
     assert cells_used == set(range(len(ch["cells"])))
 
 
+def test_reply_carries_the_heatmap_and_the_departure_advice(api):
+    data = api.post("/api/trips", _body(), format="json").json()
+    hm = data["heatmap"]
+    assert hm["hours"] == 49 and len(hm["frames"]) == 49
+    assert len(base64.b64decode(hm["frames"][0])) == len(hm["cells"]) <= 400
+    assert "advisor" in data and (data["advisor"] is None or data["advisor"]["offset_h"] in range(2, 25, 2))
+
+
+def test_latest_allowed_departure_still_fills_all_49_heatmap_frames(api):
+    data = api.post("/api/trips", _body(departure=(timezone.now() + timedelta(days=12) - timedelta(minutes=5)).isoformat()),
+                    format="json").json()
+    frames = [base64.b64decode(f) for f in data["heatmap"]["frames"]]
+    assert len(frames) == 49 and all(5 not in f for f in frames)
+
+
 def test_nothing_is_saved_and_no_database_is_configured():
     # With no DATABASES setting Django fills in its dummy engine, which refuses every query.
     engines = {db.get("ENGINE") for db in django_settings.DATABASES.values()}

@@ -22,12 +22,12 @@ from routing.domain.recommend import Candidate, recommend, route_risk
 from routing.domain.risk import Level, checkpoint_risk
 from routing.domain.sampling import sample_route
 from routing.errors import HorizonExceeded, NoRoute, ProviderTimeout
+from routing.services import departure_advisor, heatmap
+from routing.services.encoding import RiskBytes
 
 PLANNER_DEADLINE_S = 20.0
 MAX_WEATHER_LOCATIONS = 400
 MAX_GEOMETRY_POINTS = 500
-NO_FORECAST = 5  # level byte for an hour with no forecast
-CAUSE_BYTE = {"wind": 1, "rain": 2, "snow": 3}
 LEVEL_NAMES = {level: level.name.lower() for level in Level}
 
 WeatherResult = tuple[dict[CellKey, Hours], float | None]
@@ -53,32 +53,19 @@ class Providers:
 # --- encoding ---------------------------------------------------------------------------------
 
 
-def _risk_bytes(reading: Reading | None, load_lb: int) -> tuple[int, int]:
-    if reading is None:
-        return NO_FORECAST, 0
-    risk = checkpoint_risk(gust_mph=reading.gust_mph, rain_in_hr=reading.rain_in_hr,
-                           snow_in_hr=reading.snow_in_hr, load_lb=load_lb)
-    cause = next((CAUSE_BYTE[c] for c in risk.causes if c in CAUSE_BYTE), 0)
-    return int(risk.level), cause
-
-
 def encode_checkpoint_hours(
     cells: Sequence[Point], hours_by_cell: Mapping[int, Hours], start: datetime, n_hours: int, *, load_lb: int
 ) -> dict[str, Any]:
     """Drive mode's data: per checkpoint cell, two bytes per UTC hour from `start` — the risk level
     with the load rules (0–4, 5 = no forecast) and the main cause (0 none, 1 wind, 2 rain, 3 snow)."""
     keys = [(start + timedelta(hours=k)).strftime(openmeteo.HOUR_FMT) for k in range(n_hours)]
-    memo: dict[tuple, tuple[int, int]] = {}
+    risk_bytes = RiskBytes(load_lb)
     data = []
     for i in range(len(cells)):
         hours = hours_by_cell.get(i, {})
         out = bytearray()
         for key in keys:
-            reading = hours.get(key)
-            memo_key = (reading.gust_mph, reading.rain_in_hr, reading.snow_in_hr) if reading else None
-            if memo_key not in memo:
-                memo[memo_key] = _risk_bytes(reading, load_lb)
-            out.extend(memo[memo_key])
+            out.extend(risk_bytes(hours.get(key)))
         data.append(base64.b64encode(bytes(out)).decode())
     return {
         "start": start.strftime(openmeteo.HOUR_FMT) + "Z",
@@ -157,8 +144,7 @@ def plan_trip(
     hours_by_key, oldest_ts = providers.weather({k: (start, end) for k in cell_keys}, deadline)
     hours_by_grid = {grid.index[k[0][1]]: hours_by_key.get(k, {}) for k in cell_keys}
 
-    ch_index: dict[int, int] = {}  # grid index → index in checkpoint_hours.cells
-    routes_out, scored = [], []
+    routes_out, scored, stops_of_route = [], [], {}
     for k, (option, samples, etas) in enumerate(candidates):
         checkpoints, levels, no_forecast = [], [], False
         for s, eta in zip(samples, etas):
@@ -172,7 +158,7 @@ def plan_trip(
             levels.append(risk.level)
             checkpoints.append({
                 "mile": round(s.mile, 1), "lat": round(s.lat, 5), "lon": round(s.lon, 5), "eta": _iso(eta),
-                "tz": providers.zone_at(round(s.lat, 3), round(s.lon, 3)), "cell": ch_index.setdefault(g, len(ch_index)),
+                "tz": providers.zone_at(round(s.lat, 3), round(s.lon, 3)), "cell": g,
                 "gust_mph": reading.gust_mph, "wind_mph": reading.wind_mph,
                 "rain_in_hr": round(reading.rain_in_hr, 3), "snow_in_hr": reading.snow_in_hr,
                 "level": LEVEL_NAMES[risk.level], "reasons": _reasons(reading, risk.causes, inputs.load_lb),
@@ -182,6 +168,10 @@ def plan_trip(
             continue
         risk_totals = route_risk([s.mile for s in samples], levels)
         route_id = f"r{k + 1}"
+        stops_of_route[route_id] = [
+            departure_advisor.Stop(s.mile, cp["cell"], (eta - inputs.departure).total_seconds())
+            for s, eta, cp in zip(samples, etas, checkpoints)
+        ]
         travel_s = (etas[-1] - inputs.departure).total_seconds()
         scored.append(Candidate(route_id, risk_totals, travel_s))
         summary = option.summary
@@ -199,6 +189,11 @@ def plan_trip(
         raise HorizonExceeded()
 
     pick = recommend(scored)
+    # Checkpoint cells are numbered only for the routes kept, so drive mode's list has no orphans.
+    ch_index: dict[int, int] = {}
+    for route in routes_out:
+        for cp in route["checkpoints"]:
+            cp["cell"] = ch_index.setdefault(cp["cell"], len(ch_index))
     ch_cells = [grid.center(g) for g in ch_index]
     checkpoint_hours = encode_checkpoint_hours(
         ch_cells, {i: hours_by_grid[g] for g, i in ch_index.items()}, start,
@@ -209,7 +204,11 @@ def plan_trip(
         "recommended_id": pick.recommended_id,
         "reason": pick.reason,
         "all_no_travel": pick.all_no_travel,
+        "advisor": departure_advisor.suggest(stops_of_route[pick.recommended_id], hours_by_grid,
+                                             inputs.departure, load_lb=inputs.load_lb),
         "checkpoint_hours": checkpoint_hours,
+        "heatmap": heatmap.build([grid.center(i) for i in range(len(grid.cells))], hours_by_grid,
+                                 inputs.departure, load_lb=inputs.load_lb, cell_deg=grid.size),
         "notes": notes,
         "planned_at": _iso(now),
         "forecast_at": _iso(datetime.fromtimestamp(oldest_ts, UTC)) if oldest_ts is not None else _iso(now),
