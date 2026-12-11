@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Spotter is built</title>
+<!-- The app's own design tokens (frontend/src/shared/styles/tokens.css), published beside this page as tokens.css;
+     they switch to dark through data-theme="dark", the attribute the viewer sets. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--surface-base); color: var(--color-text); font-family: var(--font-body); font-size: var(--text-body); line-height: 1.55; }
+  main { max-width: 77.5rem; margin: 0 auto; padding: var(--space-inset-lg) var(--space-inset-md) 3.5rem; }
+  header { border-bottom: var(--line-thin) solid var(--color-line); padding-bottom: var(--space-inset-md); margin-bottom: var(--space-inset-lg); }
+  h1 { font-family: var(--font-display); font-size: var(--text-display); line-height: var(--leading-tight); margin: 0 0 var(--space-inset-sm); }
+  .lead { color: var(--color-text-muted); font-size: var(--text-lead); max-width: 68ch; margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--space-inset-xs); margin: var(--space-inset-md) 0 0; padding: 0; list-style: none; }
+  .chips li { background: var(--surface-elevated); border: var(--line-thin) solid var(--color-line); border-radius: var(--radius-pill); padding: 0.25rem 0.75rem; font-size: var(--text-small); }
+  section { margin: 0 0 2.5rem; }
+  h2 { font-family: var(--font-display); font-size: var(--text-h2); line-height: var(--leading-tight); margin: 0 0 0.25rem; }
+  h2 .n { color: var(--accent); margin-right: var(--space-inset-xs); }
+  .what { color: var(--color-text-muted); margin: 0 0 var(--space-inset-sm); max-width: 75ch; }
+  figure { margin: 0; padding: var(--space-inset-md); background: var(--surface-elevated); border: var(--line-thin) solid var(--color-line); border-radius: var(--radius-lg); overflow-x: auto; }
+  .mermaid-out svg { display: block; margin: 0 auto; height: auto; }
+  @media (min-width: 60rem) { .mermaid-out svg { max-width: 100%; } }
+  .scroll-hint { display: none; color: var(--color-text-muted); font-size: var(--text-small); margin: var(--space-inset-xs) 0 0; }
+  @media (max-width: 59.99rem) { .scroll-hint { display: block; } }
+  .mermaid-out:empty::before { content: "Drawing the diagram…"; color: var(--color-text-muted); }
+  .mermaid-error { color: var(--color-danger); white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: var(--text-small); }
+  .notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--space-inset-sm); margin-top: var(--space-inset-sm); }
+  .note { border-left: 0.1875rem solid var(--accent); padding: 0.125rem 0 0.125rem var(--space-inset-sm); }
+  .note b { display: block; }
+  .note p { margin: 0.125rem 0 0; color: var(--color-text-muted); font-size: var(--text-small); }
+  table { width: 100%; border-collapse: collapse; font-size: var(--text-small); }
+  th, td { text-align: left; padding: 0.625rem 0.75rem; border-bottom: var(--line-thin) solid var(--color-line); vertical-align: top; }
+  th { color: var(--color-text-muted); font-weight: var(--font-weight-bold); }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.9em; }
+  @media (max-width: 37.5rem) { th, td { padding: 0.5rem 0.375rem; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>How Spotter is built</h1>
+    <p class="lead">Spotter plans a truck trip, checks the weather along each route, and recommends the safest one.
+      This page shows how the parts fit together: the screen (React), the server (Django), and the services it calls.</p>
+    <p class="scroll-hint">On a phone, swipe a diagram sideways to see all of it.</p>
+    <ul class="chips"><li>React + MapLibre</li><li>Django REST</li><li>Vercel</li><li>Upstash Redis cache</li><li>No database</li></ul>
+  </header>
+
+  <section>
+    <h2><span class="n">1</span>The big picture</h2>
+    <p class="what">One website, two parts. Vercel sends every <code>/api/…</code> address to Django and everything else to the React app.
+      The map tiles come straight from OpenFreeMap; routes and weather always go through our server.</p>
+    <figure>
+      <pre class="mermaid-src" hidden>
+flowchart LR
+  user(["Driver's browser"])
+  subgraph vercel["Vercel (one domain)"]
+    web["web service
+React app, built by Vite
+strict security headers"]
+    api["api service
+Django function
+up to 30 s per request"]
+  end
+  redis[("Upstash Redis
+cache + rate limits")]
+  tomtom["TomTom
+truck routes, places, road problems"]
+  meteo["Open-Meteo
+hourly weather"]
+  tiles["OpenFreeMap
+map tiles"]
+  user -- "opens the page" --> web
+  user -- "/api/trips, /api/geocode" --> api
+  user -- "map tiles" --> tiles
+  api -- "read / write" --> redis
+  api -- "routes, places" --> tomtom
+  api -- "weather by grid cell" --> meteo
+      </pre>
+    </figure>
+    <div class="notes">
+      <div class="note"><b>Keys stay on the server</b><p>The browser never talks to TomTom or Open-Meteo, so the API key never reaches it.</p></div>
+      <div class="note"><b>No database</b><p>Nothing about a trip is saved. A share link carries the trip's inputs and plans it again when opened.</p></div>
+      <div class="note"><b>Redis is only a cache</b><p>If it were empty, every answer would still be right, just slower and using more of the free weather budget.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>Frontend: Feature-Sliced Design</h2>
+    <p class="what">The React code sits in six layers. A layer may only use the layers to its right, so a change in a
+      low layer never needs to know who sits above it. A test fails the build if any import points the wrong way.</p>
+    <figure>
+      <pre class="mermaid-src" hidden>
+flowchart LR
+  app["app
+start-up, routing,
+theme, crash guard"]
+  pages["pages
+planner · not-found"]
+  widgets["widgets
+route-map · trip-form
+answer-card · route-compare
+drive-panel · risk-rules"]
+  features["features
+plan-trip · pick-place
+share-trip · road-problems"]
+  entities["entities
+trip · place
+(risk words, drive rules,
+heatmap decoding)"]
+  shared["shared
+api client · ui parts
+lib · design tokens"]
+  app -- uses --> pages -- uses --> widgets -- uses --> features -- uses --> entities -- uses --> shared
+      </pre>
+    </figure>
+    <div class="notes">
+      <div class="note"><b>One way to talk to the server</b><p><code>shared/api</code> is the only code that calls the API. It never throws: every call returns either the data or a plain-words error.</p></div>
+      <div class="note"><b>Slices don't reach sideways</b><p><code>trip</code> never imports <code>place</code>; anything both need moves down into <code>shared</code>.</p></div>
+      <div class="note"><b>Heavy map code loads late</b><p>MapLibre (about 1 MB) is its own chunk, so the trip form shows before the map has loaded.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>Backend: Clean Architecture</h2>
+    <p class="what">The Django code is in rings. The core (domain) is pure logic with no internet and no Django, so the
+      risk rules can be tested to the exact threshold. Outside services plug in from the edge.</p>
+    <figure>
+      <pre class="mermaid-src" hidden>
+flowchart LR
+  req(["HTTP request"])
+  api["api layer
+views · serializers
+throttles · errors"]
+  svc["services
+trip_planner · heatmap
+departure_advisor"]
+  dom["domain, pure rules
+risk · recommend · sampling
+hos · geo"]
+  wiring["api/providers.py"]
+  adp["adapters
+tomtom · openmeteo
+cache · timezones"]
+  ext[("Redis · TomTom
+Open-Meteo")]
+  req -- "checked here" --> api
+  api -- "calls" --> svc
+  svc -- "scores with" --> dom
+  wiring -- "plugs in" --> adp
+  svc -- "calls the functions it was given" --> adp
+  adp -- "network" --> ext
+      </pre>
+    </figure>
+    <div class="notes">
+      <div class="note"><b>The core points nowhere</b><p><code>domain</code> imports nothing from services, adapters or Django; arrows only point inward.</p></div>
+      <div class="note"><b>Services don't know who answers</b><p>The planner gets plain functions to call. Tests hand it recorded answers, so no test uses the internet.</p></div>
+      <div class="note"><b>Errors have names</b><p>No route, past the forecast, provider timeout and busy are each typed errors, turned into clear replies in one place.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>One "Plan trip", step by step</h2>
+    <p class="what">What happens between the tap and the answer. The second time anyone plans through the same area
+      within 30 minutes, the weather comes from the cache instead of Open-Meteo.</p>
+    <figure>
+      <pre class="mermaid-src" hidden>
+sequenceDiagram
+  actor D as Driver
+  participant B as Browser
+  participant A as Django api
+  participant R as Redis
+  participant T as TomTom
+  participant W as Open-Meteo
+  D->>B: taps Plan trip
+  B->>A: POST /api/trips (places, time, load)
+  A->>R: count this IP (rate limit)
+  A->>A: check every field
+  A->>R: routes for these inputs?
+  alt not cached
+    A->>T: up to 3 truck routes
+    A->>R: keep routes 10 min
+  end
+  A->>A: checkpoints every 10/25/50 mi, one weather grid
+  A->>R: weather for these grid cells and hours?
+  alt hours missing
+    A->>W: only the missing cells and hours, in batches
+    A->>R: keep weather 30 min
+  end
+  A->>A: score risk, rank routes, build heatmap
+  A-->>B: routes, recommendation, heatmap, drive weather
+  Note over B: slider and drive mode now run in the browser, no more calls
+      </pre>
+    </figure>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>What the cache keeps</h2>
+    <p class="what">Everything in Redis expires on its own. It saves time and stays inside the free limits of the weather and routing services.</p>
+    <figure>
+      <table>
+        <thead><tr><th>What</th><th>Kept for</th><th>Keyed by</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Weather</td><td>30 min</td><td>grid cell (0.25° or coarser)</td><td>Forecasts change slowly; nearby trips share cells. At most 400 cells per plan, within Open-Meteo's free limit.</td></tr>
+          <tr><td>Routes</td><td>10 min</td><td>the trip's inputs</td><td>Traffic changes, so routes go stale faster than weather.</td></tr>
+          <tr><td>Place search</td><td>1 day</td><td>the typed text</td><td>Place names don't move; saves a call on every keystroke pause.</td></tr>
+          <tr><td>Road problem details</td><td>5 min</td><td>incident id</td><td>Fetched only when tapped; also capped at 80 lookups a day.</td></tr>
+          <tr><td>Rate-limit counters</td><td>1 min</td><td>client IP</td><td>10 plans and 60 searches a minute per person, counted atomically.</td></tr>
+        </tbody>
+      </table>
+    </figure>
+  </section>
+</main>
+
+<script type="module">
+{
+  // Mermaid pinned to 12.1.0 with look, layout and text size fixed, so a new Mermaid default never changes a diagram.
+  const isDark = () => {
+    const forced = document.documentElement.dataset.theme;
+    if (forced) return forced === 'dark';
+    return matchMedia('(prefers-color-scheme: dark)').matches;
+  };
+  let mermaid = null;
+  let run = 0;
+  async function renderAll() {
+    mermaid ??= (await import('https://cdn.jsdelivr.net/npm/mermaid@12.1.0/dist/mermaid.esm.min.mjs')).default;
+    run += 1;
+    mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: isDark() ? 'dark' : 'default',
+      look: 'classic', layout: 'dagre', themeVariables: { fontSize: '1rem' },
+      flowchart: { useMaxWidth: false }, sequence: { useMaxWidth: false } });
+    const sources = document.querySelectorAll('pre.mermaid-src');
+    for (const [i, pre] of sources.entries()) {
+      let out = pre.nextElementSibling;
+      if (!out || !out.classList.contains('mermaid-out')) {
+        out = document.createElement('div');
+        out.className = 'mermaid-out';
+        pre.after(out);
+      }
+      try {
+        const { svg } = await mermaid.render(`mmd-${run}-${i}`, pre.textContent.trim());
+        out.innerHTML = svg;
+      } catch (err) {
+        out.replaceChildren();
+        const msg = document.createElement('div');
+        msg.className = 'mermaid-error';
+        msg.textContent = `Diagram ${i + 1} failed: ${err.message || err}`;
+        out.append(msg);
+      }
+    }
+    document.documentElement.dataset.diagramsRendered = String(run);
+  }
+  const themeWatch = new MutationObserver(renderAll);
+  themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderAll);
+  renderAll();
+}
+</script>
+</body>
+</html>
