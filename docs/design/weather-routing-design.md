@@ -137,8 +137,8 @@ adapters touch the network; only the repository touches the ORM. Keys live only 
 - `POST /api/trips` body `{origin:{label,lat,lon}, destination:{…}, departure:"2026-12-12T08:00-06:00",
   load_lb:38000, interval_mi:25, hos:true}` → `201 {id, inputs, routes:[{id, name, distance_mi, drive_s, arrival,
   miles_by_level{…}, avg_risk, flags[], geometry(simplified), checkpoints:[{mile, lat, lon, eta, tz, cell, gust_mph,
-  wind_mph, rain_in_hr, snow_in_hr, level, reasons[]}], checkpoint_hours{start, hours, cells:[base64]}}], recommended_id, reason, advisor{offset_h, level,
-  miles_avoided}|null, heatmap{cell_deg, cells:[[lat,lon]], start, hours, frames:[base64]}, notes:[{code,message}],
+  wind_mph, rain_in_hr, snow_in_hr, level, reasons[]}]}], recommended_id, reason, advisor{offset_h, level,
+  miles_avoided}|null, checkpoint_hours{start, hours, cells:[[lat,lon]], data:[base64 per cell]}, heatmap{cell_deg, cells:[[lat,lon]], start, hours, frames:[base64]}, notes:[{code,message}],
   planned_at, forecast_at}`. Levels are snake_case (`low`…`no_travel`); heatmap bytes 0–4 = low…no_travel (low drawn
   clear), byte 5 = no forecast (drawn grey-hatched, never as low); geometry `[[lat,lon]]` ~500 points; `reasons[]` are ready-to-show strings; `checkpoint_hours` gives drive mode
   2 bytes per fetched UTC hour per checkpoint cell (level, main cause none/wind/rain/snow), ≤ 0.5 MB, reply ≤ 1 MB. One error envelope
