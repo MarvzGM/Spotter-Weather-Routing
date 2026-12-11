@@ -136,12 +136,13 @@ adapters touch the network; only the repository touches the ORM. Keys live only 
 - `GET /api/health` → `200 {status:"ok"}` (no provider call). Every answer carries `X-Request-Id`; the frontend's one client turns each call into `{ok,data}` or `{ok,error}` with the `request_id` (Parking App pattern): `RequestIdMiddleware` sets `X-Request-Id`, the one `exception_handler` copies it into error bodies, and the client (`makeApi`) reads it; `readError` shows its first 8 characters.
 - `POST /api/trips` body `{origin:{label,lat,lon}, destination:{…}, departure:"2026-12-12T08:00-06:00",
   load_lb:38000, interval_mi:25, hos:true}` → `201 {id, inputs, routes:[{id, name, distance_mi, drive_s, arrival,
-  miles_by_level{…}, avg_risk, flags[], geometry(simplified), checkpoints:[{mile, lat, lon, eta, tz, gust_mph,
-  wind_mph, rain_in_hr, snow_in_hr, level, reasons[]}]}], recommended_id, reason, advisor{offset_h, level,
+  miles_by_level{…}, avg_risk, flags[], geometry(simplified), checkpoints:[{mile, lat, lon, eta, tz, cell, gust_mph,
+  wind_mph, rain_in_hr, snow_in_hr, level, reasons[]}], checkpoint_hours{start, hours, cells:[base64]}}], recommended_id, reason, advisor{offset_h, level,
   miles_avoided}|null, heatmap{cell_deg, cells:[[lat,lon]], start, hours, frames:[base64]}, notes:[{code,message}],
   planned_at, forecast_at}`. Levels are snake_case (`low`…`no_travel`); heatmap bytes 0–4 = low…no_travel (low drawn
-  clear), byte 5 = no forecast (drawn grey-hatched, never as low); geometry `[[lat,lon]]` ~500 points; `reasons[]` are ready-to-show strings. One error envelope
-  `{code, message, fields?, retry_after?, request_id}` (request id also in the `X-Request-Id` header): 400 field errors (`HorizonExceeded` on `departure`), 429 with `retry_after`,
+  clear), byte 5 = no forecast (drawn grey-hatched, never as low); geometry `[[lat,lon]]` ~500 points; `reasons[]` are ready-to-show strings; `checkpoint_hours` gives drive mode
+  2 bytes per fetched UTC hour per checkpoint cell (level, main cause none/wind/rain/snow), ≤ 0.5 MB, reply ≤ 1 MB. One error envelope
+  `{code, message, fields?, retry_after?, request_id}` (request id also in the `X-Request-Id` header): 400 field errors (`HorizonExceeded` on `departure`, `NoRoute` on `destination`), 429 with `retry_after`,
   502/503 typed provider errors (a provider timeout maps to 502). 10/min/IP in production.
 - `GET /api/rules` → the threshold table and load rules from `domain/risk.py`, so the S3 dialog and the logic share one source.
 - Request budget: Vercel `maxDuration` set and one overall deadline in `trip_planner`; the heatmap may move to a second,
@@ -182,7 +183,8 @@ and cached; first-load JS chunk < 500 KB; Vercel CDN for static files.
 ## 9. Security
 
 Input-shape validation in serializers; route-dependent rules as typed service errors; atomic rate limits; HSTS, nosniff,
-frame-ancestors none, CSP (self + OpenFreeMap tiles); DEBUG off; keys only in env; no accounts by design; trip ids are
+frame-ancestors none, CSP (`default-src 'self'`, `script-src 'self'`, `style-src 'self' 'unsafe-inline'` for MUI/Emotion,
+`connect-src`/`img-src` + `worker-src blob:` for tiles.openfreemap.org); DEBUG off; keys only in env; no accounts by design; trip ids are
 unguessable UUIDs; outbound hosts fixed.
 
 ## 10. Open questions for the owner
@@ -194,7 +196,8 @@ unguessable UUIDs; outbound hosts fixed.
 
 ## 11. Check first (unverified claims from the gap-hunt — each a task before the build depends on it)
 
-Open-Meteo budget (one uncached plan ≤ 400 locations + one retried batch of 100 = 500 vs 600/min; 10,000/day ≈ 25 cold plans; per-location counting not yet measured on our key); Vercel Python bundle size, duration,
+Open-Meteo budget (one uncached plan ≤ 400 locations + one retried batch of 100 = 500 vs 600/min; 10,000/day ≈ 25 cold plans; one retried batch per plan, so about one cold plan a minute; per-location counting not yet measured on our key);
+request budget: `maxDuration` 30 s in vercel.json, one 25 s `trip_planner` deadline, each provider call min(8 s, time left); Vercel Python bundle size, duration,
 4.5 MB reply cap and cold start; a real 3-route reply and saved-row size; MUI + map first-load chunk < 500 KB; MUI
 theme from tokens.css in light and dark; TomTom request counting and 3 routes on short/long trips; Neon wake time and
 Upstash command budget; OpenFreeMap tile terms; HOS model (30-min + 10-h breaks only) stated in the README.
