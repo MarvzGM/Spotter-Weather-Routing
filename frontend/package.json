@@ -8,8 +8,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "e2e": "playwright test",
-    "e2e:safari": "playwright test --browser=webkit --workers=1"
+    "e2e": "node e2e/guard-imports.mjs --block && playwright test",
+    "e2e:safari": "node e2e/guard-imports.mjs --block && playwright test --browser=webkit --workers=1"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",

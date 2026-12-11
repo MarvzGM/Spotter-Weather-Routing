@@ -4,7 +4,8 @@ import { defineConfig } from '@playwright/test';
  * End-to-end runs (plan T9): the real Django API in fixture mode (recorded TomTom / Open-Meteo replies, no network,
  * no quota) behind the Vite preview of the production build.
  *
- * - Headed by default (testing skill "Always run Playwright headed"); E2E_HEADLESS=1 or CI runs headless.
+ * - Headed only when attached to the project's ONE Chrome (CDP_ENDPOINT, from /project-browser-launch), reusing its
+ *   single tab (e2e/fixtures/cdp-test.ts); any other run is headless, so no run can open its own window.
  * - One worker, no retries: a flaky test is fixed, never retried into green. PW_TIMEOUT_SCALE=2 gives a slow machine
  *   headroom without weakening any assertion.
  * - Chromium by default; `npm run e2e:safari` runs the same specs in WebKit (`--browser=webkit`).
@@ -26,7 +27,7 @@ export default defineConfig({
   expect: { timeout: scale(10_000) },
   use: {
     baseURL: WEB,
-    headless: !!process.env.CI || process.env.E2E_HEADLESS === '1',
+    headless: !process.env.CDP_ENDPOINT || !!process.env.CI || process.env.E2E_HEADLESS === '1',
     viewport: { width: 1280, height: 800 },
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',

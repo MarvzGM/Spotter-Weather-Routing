@@ -82,5 +82,7 @@
     "baseline": 649,
     "allowlist": []
   },
-  "e2e_dir": "frontend/e2e"
+  "e2e_dir": "frontend/e2e",
+  "single_tab_enforced": true,
+  "single_tab_fixture": "frontend/e2e/fixtures/cdp-test.ts"
 }
